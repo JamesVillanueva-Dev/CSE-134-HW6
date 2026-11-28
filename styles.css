@@ -132,7 +132,7 @@ body > header a:hover {
   background-color: var(--color-text);
 }
 
-/* The nav is always the header's last item and is pushed right, so it sits in the same place whether or not the page has the theme button (form-no-js.html has none). */
+/* The nav is always the header's last item. margin-left: auto pushes it to the right edge, so on wide screens the theme button stays next to the site name instead of floating in the middle. */
 body > header nav { margin-left: auto; }
 
 /* Below this width the nav always gets its own line, so every page's header wraps at the same point. */
@@ -226,8 +226,7 @@ a {
   text-underline-offset: 0.2em;
 }
 
-/* Keep wide media (e.g. the 400px headshot, the 640px video) inside
-   narrow screens */
+/* Keep wide media (e.g. the 400px headshot) inside narrow screens */
 img,
 video,
 audio,
@@ -430,19 +429,8 @@ article > :first-child {
   accent-color: var(--color-accent);
 }
 
-fieldset {
-  padding: var(--space);
-}
-
 label {
   display: block;
-}
-
-fieldset input,
-fieldset textarea {
-  width: 100%;
-  font: inherit;
-  margin-bottom: 1rem;
 }
 
 button {
@@ -467,7 +455,7 @@ article {
   margin-block: 1.5rem;
 }
 
-/* Fact panel (projects.html + fact-panel.js). Built without Shadow DOM,
+/* Fact panel (experiments.html + fact-panel.js). Built without Shadow DOM,
    so these normal rules reach the elements the script creates. */
 
 /* Page side: the portfolio sets the panel's custom properties.
@@ -555,7 +543,7 @@ fact-panel button {
 }
 
 /* "Compact view" is OUTSIDE <fact-panel> (it's the panel's sibling in
-   projects.html), so the --fact-panel-* properties don't reach it. It
+   experiments.html), so the --fact-panel-* properties don't reach it. It
    uses the site's variables directly instead. It's an on/off toggle, so
    it's outlined until it's pressed (see below). No display value, so its
    hidden attribute keeps working. */
@@ -617,7 +605,7 @@ fact-panel button:focus {
   outline-offset: 2px;
 }
 
-/* No-JavaScript fallback (projects.html). The <noscript> sits right
+/* No-JavaScript fallback (experiments.html). The <noscript> sits right
    after <fact-panel>, so the + (next sibling) combinator finds it. Its
    content only shows when JavaScript is off, so this rule never applies
    otherwise. It's boxed like the panel so the message sits where the
@@ -766,8 +754,8 @@ fact-panel + noscript p {
   max-width: 70ch;
 }
 
-/* Contact pages (form-no-js.html and form-with-js.html). Everything is
-   scoped to .contact-page so no other page changes. */
+/* Contact page (form-with-js.html). Everything is scoped to
+   .contact-page so no other page changes. */
 .contact-page address {
   font-style: normal;
 }
@@ -906,12 +894,4 @@ fact-panel + noscript p {
 /* Empty error paragraphs take up no space */
 .contact-page #error-area p:empty {
   display: none;
-}
-
-/* Experiments page canvas. The script draws its bars in the default
-   black, so the canvas keeps a white background in both themes;
-   otherwise the bars would vanish on the dark theme's navy page. */
-#bar-canvas {
-  background-color: #ffffff;
-  border: 1px solid var(--color-text);
 }

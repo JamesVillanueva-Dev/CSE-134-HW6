@@ -1,6 +1,6 @@
 // fact-panel.js: the <fact-panel> Web Component (Homework 5, Parts 1-3).
 //
-// Loaded on projects.html with <script src="fact-panel.js" defer>.
+// Loaded on experiments.html with <script src="fact-panel.js" defer>.
 // "defer" downloads the file while the HTML is parsed, then runs it
 // once parsing is done, so every element on the page already exists
 // when this code runs. No DOMContentLoaded listener is needed.
@@ -86,8 +86,8 @@ class FactPanel extends HTMLElement {
     // matters even more now: the fact comes from another website, and
     // textContent means any "<tags>" in it just show up as text.
 
-    // Heading. It's an h2 because projects.html has one h1 ("Projects")
-    // and each section under it, like the project cards, uses an h2.
+    // Heading. It's an h2 because experiments.html has one h1
+    // ("Experiments") and the panel is a section under it.
     const heading = document.createElement("h2");
     heading.textContent = "Random useless fact";
 
@@ -265,7 +265,7 @@ class FactPanel extends HTMLElement {
 // Register the class under a tag name. Custom element names must
 // contain a hyphen, which keeps them from clashing with built-in tags.
 // From here on, every <fact-panel> on the page is a FactPanel, and
-// connectedCallback runs for the one already in projects.html.
+// connectedCallback runs for the one already in experiments.html.
 customElements.define("fact-panel", FactPanel);
 
 // ---------------------------------------------------------------------
