@@ -20,11 +20,31 @@ npm start       # build, serve it at http://localhost:8080/, and rebuild on ever
 
 The build output goes to **`_site/`**: plain HTML, CSS, JavaScript, images and the resume PDF, ready for any static host. `_site/` and `node_modules/` aren't committed (see `.gitignore`); `npm run build` and `npm install` recreate them.
 
+## Deployment
+
+Live site: **https://jamesvillanueva-dev.github.io/CSE-134-HW6/**
+
+Every push to `main` builds and deploys the site through the GitHub Actions workflow in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). It installs the locked dependencies with `npm ci`, builds with Eleventy, and publishes `_site/` to GitHub Pages. It can also be started by hand from the repo's Actions tab. One-time setup: Settings → Pages → Source: GitHub Actions.
+
+GitHub Pages serves the site from the subpath `/CSE-134-HW6/`. That base path isn't written in the source or the config. The workflow gets it from GitHub and passes it at build time with `--pathprefix`, and Eleventy's HTML base plugin adds it to every root-relative link. A plain `npm run build` uses no prefix, so the same source also works at the root of any other static host. To preview the subpath version locally:
+
+```sh
+npx @11ty/eleventy --serve --pathprefix=/CSE-134-HW6/
+```
+
+### Moving to another host
+
+The build is plain static files, so any static host can serve it. Either:
+
+- run `npm run build` and upload the contents of `_site/` to the host, or
+- point the host at this repo with build command `npm run build` and output folder `_site`.
+
 ## Where things live
 
 | Path | What it is |
 | --- | --- |
 | `eleventy.config.js` | Build settings: `src/` in, `_site/` out, which files are copied unchanged, and the HTML base plugin, which adds a path prefix to root-relative URLs when one is passed with `--pathprefix` |
+| `.github/workflows/deploy.yml` | Builds the site and deploys it to GitHub Pages on every push to `main` |
 | `src/_includes/base.njk` | The shared layout every page uses: `<head>`, header, `<main>` and footer |
 | `src/_includes/header.njk` | Site header: name, theme toggle and main nav |
 | `src/_includes/footer.njk` | Site footer |

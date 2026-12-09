@@ -1,0 +1,100 @@
+# deploy.yml: build the Eleventy site and publish it to GitHub Pages.
+#
+# GitHub Actions runs this file on GitHub's servers. It has two jobs:
+#   1. build:  install the exact dependencies, build the site into _site/,
+#              and upload _site/ as a Pages artifact.
+#   2. deploy: publish that artifact to GitHub Pages.
+#
+# One-time setup in the repo on GitHub: Settings → Pages → Build and
+# deployment → Source: "GitHub Actions". Then every push to main goes live
+# at https://jamesvillanueva-dev.github.io/CSE-134-HW6/.
+
+name: Deploy to GitHub Pages
+
+# When the workflow runs.
+on:
+  # Every push to the main branch (including merged pull requests).
+  push:
+    branches: [main]
+  # Also adds a "Run workflow" button on the repo's Actions tab, so a
+  # deploy can be started by hand without pushing a commit.
+  workflow_dispatch:
+
+# What the workflow's GitHub token may do. Everything not listed is off.
+permissions:
+  contents: read # check out (read) the repository's code
+  pages: write # publish to GitHub Pages
+  id-token: write # let deploy-pages prove to Pages which workflow run is deploying
+
+# Only one deploy at a time. Runs in the "pages" group wait in line
+# instead of overlapping. cancel-in-progress: false lets a deploy that's
+# already running finish, so the site is never left half-published; a
+# newer push queues behind it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest # a fresh Linux machine for each run
+    steps:
+      # Copy the repository's files onto the machine.
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      # Install Node.js. "lts/*" means the newest long-term-support
+      # release. cache: npm saves npm's download cache between runs,
+      # keyed on package-lock.json, so installs are faster when the
+      # dependencies haven't changed.
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "lts/*"
+          cache: npm
+
+      # npm ci ("clean install") installs exactly the versions in
+      # package-lock.json and fails if package.json and the lockfile
+      # disagree, so every deploy builds with the same dependencies.
+      - name: Install dependencies
+        run: npm ci
+
+      # Reads the repo's Pages settings. Its output base_path is the URL
+      # path the site is served from: "/CSE-134-HW6" for this repo, or ""
+      # for a site at the root of a domain. id: pages lets later steps
+      # read that output as steps.pages.outputs.base_path.
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      # Build the site. The path prefix comes from GitHub (the step above)
+      # instead of being written into eleventy.config.js. The trailing "/"
+      # turns "/CSE-134-HW6" into "/CSE-134-HW6/", and "" into "/" (no
+      # prefix). HtmlBasePlugin then adds the prefix to every
+      # root-relative URL in the HTML, so "/about/" becomes
+      # "/CSE-134-HW6/about/".
+      - name: Build with Eleventy
+        run: npx @11ty/eleventy --pathprefix="${{ steps.pages.outputs.base_path }}/"
+
+      # Package _site/ (the finished site) as the artifact deploy-pages
+      # publishes.
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    # Wait for build to succeed. If the build fails, nothing is deployed
+    # and the live site stays as it was.
+    needs: build
+    runs-on: ubuntu-latest
+    # The github-pages environment records each deploy on the repo page.
+    # url shows the live link next to the run in the Actions tab.
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # Publish the artifact from the build job. id: deployment lets the
+      # environment url above read this step's page_url output.
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
