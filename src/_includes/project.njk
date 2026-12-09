@@ -1,0 +1,59 @@
+---
+layout: base.njk
+---
+{#- project.njk: the ONE template for every project detail page.
+
+    Every Markdown file in src/projects/ uses it. The folder's data file,
+    src/projects/projects.11tydata.json, applies these to each entry so a
+    new entry needs no setup of its own:
+      layout: "project.njk"      wrap the entry in this template
+      tags: "projects"           add it to collections.projects, the list
+                                 the Projects index and Home loop over
+      permalink                  "/projects/{{ page.fileSlug }}/": the
+                                 file name picks the URL, so waypoint.md
+                                 is served at /projects/waypoint/
+      eleventyComputed           values built from each entry's own data:
+        documentTitle            "<title> | James Villanueva" for the
+                                 browser tab (base.njk prefers it over
+                                 title), so title stays just the name
+        description              the summary, for the meta description
+
+    This template then has a layout of its own (base.njk, in the front
+    matter above), so the entry is wrapped twice: Markdown → this
+    template → base.njk with the header and footer. ("Layout chaining.")
+
+    Values from the entry's front matter are plain variables here:
+    title, summary, status, stack, repo. "content" is the entry's
+    Markdown body, already turned into HTML. -#}
+{%- from "project-status.njk" import projectStatus %}
+    {#- An ordinary link, so it works without JavaScript. The arrow is
+        hidden from screen readers, which read just "All projects". #}
+    <p><a href="/projects/"><span aria-hidden="true">←</span> All projects</a></p>
+
+    <article>
+      <header>
+        <h1>{{ title }}</h1>
+        <p>{{ summary }}</p>
+        {{- projectStatus(status, page.fileSlug, title) }}
+      </header>
+      {#- The Stack and source-code parts only appear when the entry has
+          that data, so an entry without them doesn't show empty headings. #}
+      {%- if stack and stack.length %}
+
+      <section aria-labelledby="stack-heading">
+        <h2 id="stack-heading">Stack</h2>
+        <ul>
+          {%- for tool in stack %}
+          <li>{{ tool }}</li>
+          {%- endfor %}
+        </ul>
+      </section>
+      {%- endif %}
+      {%- if repo %}
+
+      <p><a href="{{ repo }}">Source code</a></p>
+      {%- endif %}
+
+      {#- The Markdown body. "| safe" because it's HTML we wrote. #}
+{{ content | safe }}
+    </article>

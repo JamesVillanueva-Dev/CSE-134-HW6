@@ -28,21 +28,19 @@ bodyClass: "block-cards"
 
     <section aria-labelledby="featured-heading">
       <h2 id="featured-heading">Featured projects</h2>
+      {#- Generated from the same entries as the Projects page (see the
+          comment in src/projects.njk): every entry with featured: true
+          in its front matter, in "order" order. Each title links to the
+          entry's detail page. #}
+      {%- for project in collections.projects | sort(attribute="data.order") %}
+      {%- if project.data.featured %}
       <project-card>
-        <h3>WatchTower</h3>
-        <p>Real-time, authenticated dashboards. Stack: <span translate="no">Node.js</span>, <span translate="no">Supabase</span>.</p>
-        <a href="/projects/watchtower/">Read the WatchTower case study</a>
+        <h3><a href="{{ project.url }}">{{ project.data.title }}</a></h3>
+        <p>{{ project.data.summary }}</p>
       </project-card>
-      <project-card>
-        <h3>Waypoint</h3>
-        <p>A campus directory for UC San Diego student organizations and events.</p>
-        <a href="/projects/">See all projects</a>
-      </project-card>
-      <project-card>
-        <h3>My Dashboard</h3>
-        <p>A personal dashboard. Stack: <span translate="no">React</span>, <span translate="no">TypeScript</span>, <span translate="no">Vite</span>, <span translate="no">Clerk</span>.</p>
-        <a href="/projects/">See all projects</a>
-      </project-card>
+      {%- endif %}
+      {%- endfor %}
+      <p><a href="/projects/">See all projects</a></p>
     </section>
 
     <section aria-labelledby="about-teaser-heading">

@@ -49,7 +49,11 @@ The build is plain static files, so any static host can serve it. Either:
 | `src/_includes/header.njk` | Site header: name, theme toggle and main nav |
 | `src/_includes/footer.njk` | Site footer |
 | `src/_data/nav.json` | Main nav links (text and URL), in order |
-| `src/*.njk`, `src/projects/*.njk` | The pages, one file each (see below) |
+| `src/*.njk` | The pages, one file each (see below) |
+| `src/projects/*.md` | Project entries, one Markdown file per project (see [Projects](#projects)) |
+| `src/projects/projects.11tydata.json` | Settings every project entry gets: detail layout, `projects` tag, URL, tab title and meta description |
+| `src/_includes/project.njk` | The one template for every project detail page |
+| `src/_includes/project-status.njk` | A project's status line, shared by the index cards and the detail pages |
 | `src/styles.css`, `src/theme.js`, `src/form.js`, `src/fact-panel.js`, `src/images/`, `src/resume.pdf` | Copied into `_site/` unchanged, at the same paths (`/styles.css`, `/images/...`) |
 
 ### Pages
@@ -60,9 +64,27 @@ Each page file holds front matter (`title`, `description`, and optionally `bodyC
 | --- | --- |
 | `/` | `src/index.njk` |
 | `/about/` | `src/about.njk` |
-| `/projects/` | `src/projects.njk` |
-| `/projects/watchtower/` | `src/projects/watchtower.njk` |
+| `/projects/` | `src/projects.njk` (cards generated from `src/projects/*.md`) |
+| `/projects/<name>/` | `src/projects/<name>.md`, built with `src/_includes/project.njk` |
 | `/research/` | `src/research.njk` |
 | `/experience/` | `src/experience.njk` |
 | `/contact/` | `src/contact.njk` (uses `/form.js`) |
 | `/experiments/` | `src/experiments.njk` (uses `/fact-panel.js`; linked from the footer) |
+
+### Projects
+
+Each project is one Markdown file in `src/projects/`. Its front matter and body are the single source for three views: its card on `/projects/`, its card in Home's "Featured projects" (if featured), and its detail page at `/projects/<file name>/`.
+
+| Field | Required | Used for |
+| --- | --- | --- |
+| `title` | yes | The project name: card heading, detail page heading, and the browser tab (for example `WatchTower \| James Villanueva`) |
+| `summary` | yes | One sentence for the cards; also the detail page's meta description |
+| `order` | yes | Sort order on `/projects/` and Home, lowest first |
+| `status` | no | For example `In development`, which shows the progress bar |
+| `stack` | no | YAML list of tools, shown on the detail page |
+| `repo` | no | Link to the source code, shown on the detail page |
+| `featured` | no | `true` to show the card on Home |
+
+The Markdown body below the front matter becomes the rest of the detail page.
+
+To add a project, create `src/projects/<name>.md` with that front matter and body. The next build adds its card and creates its detail page; no other file needs to change, because `projects.11tydata.json` gives every file in the folder its layout, tag and URL.

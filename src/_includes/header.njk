@@ -5,13 +5,14 @@
     available here as "nav". To add, remove or reorder a link, edit only
     nav.json.
 
-    aria-current tells screen readers which link is "here", and
-    styles.css highlights it (nav a[aria-current]):
-      "page"  on the link whose URL matches this page exactly;
-      "true"  on a section this page is inside, like Projects on the
-              WatchTower case study (/projects/watchtower/ starts with
-              /projects/). Home ("/") is left out of that check, because
-              every URL starts with "/".
+    aria-current="page" tells screen readers which link is "here", and
+    styles.css highlights it (nav a[aria-current]). A link gets it when
+      - its URL matches this page exactly, or
+      - this page is inside the link's section: Projects stays marked
+        on /projects/ and on every project detail page, because
+        /projects/watchtower/ starts with /projects/.
+    Home ("/") is left out of the second check, because every URL
+    starts with "/".
 
     page.url is the URL of the page being built ("/", "/about/"...).
     It never includes the path prefix, so these checks work for local
@@ -27,7 +28,7 @@
     <nav aria-label="Main">
       <ul>
         {%- for item in nav %}
-        <li><a href="{{ item.url }}"{% if item.url == page.url %} aria-current="page"{% elif item.url != "/" and page.url.startsWith(item.url) %} aria-current="true"{% endif %}>{{ item.text }}</a></li>
+        <li><a href="{{ item.url }}"{% if item.url == page.url or (item.url != "/" and page.url.startsWith(item.url)) %} aria-current="page"{% endif %}>{{ item.text }}</a></li>
         {%- endfor %}
       </ul>
     </nav>

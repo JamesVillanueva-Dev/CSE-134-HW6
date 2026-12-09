@@ -1,31 +1,33 @@
 ---
-# Projects page, served at /projects/.
+# Projects index, served at /projects/ and linked from the main nav.
+# The cards aren't written here: they're generated from the Markdown
+# entries in src/projects/, the same entries that build each detail page.
 layout: base.njk
 title: "Projects | James Villanueva"
 description: "Software projects by James Villanueva: full-stack web apps and developer tools."
 bodyClass: "block-cards"
 ---
+{#- collections.projects holds every page tagged "projects", which is
+    every entry in src/projects/ (the folder's data file adds the tag).
+    Each item has:
+      project.url              its detail page, like "/projects/waypoint/"
+      project.data.title       front matter values (title, summary...)
+      project.page.fileSlug    its file name without extension
+
+    Eleventy doesn't promise any particular order for a collection, so
+    sort(attribute="data.order") orders the cards by each entry's
+    "order" number.
+
+    Adding a Markdown file to src/projects/ adds a card here and creates
+    its detail page on the next build, with no change to this file. -#}
+{%- from "project-status.njk" import projectStatus %}
     <h1>Projects</h1>
     <p>A few things I've built. Each card gives a short summary and the tools I used.</p>
+{%- for project in collections.projects | sort(attribute="data.order") %}
 
     <project-card>
-      <h2>WatchTower</h2>
-      <p>Real-time, authenticated dashboards built with <span translate="no">Node.js</span> and <span translate="no">Supabase</span>.</p>
-      <a href="/projects/watchtower/">Read the case study</a>
+      <h2><a href="{{ project.url }}">{{ project.data.title }}</a></h2>
+      <p>{{ project.data.summary }}</p>
+      {{- projectStatus(project.data.status, project.page.fileSlug, project.data.title) }}
     </project-card>
-
-    <project-card>
-      <h2>Waypoint</h2>
-      <p>A directory that helps UC San Diego students find student organizations and campus events.</p>
-      <div class="project-progress">
-        <label for="waypoint-progress">In development</label>
-        <progress id="waypoint-progress" aria-label="Waypoint development progress">In development</progress>
-      </div>
-      <p>Case study coming soon.</p>
-    </project-card>
-
-    <project-card>
-      <h2>My Dashboard</h2>
-      <p>A personal dashboard built with <span translate="no">React</span>, <span translate="no">TypeScript</span> and <span translate="no">Vite</span>, using <span translate="no">Clerk</span> for sign-in.</p>
-      <p>Case study coming soon.</p>
-    </project-card>
+{%- endfor %}

@@ -1,0 +1,27 @@
+{#- project-status.njk: the status line for a project, written once and
+    used in two places: the cards on /projects/ (src/projects.njk) and
+    the detail page (src/_includes/project.njk).
+
+    It's a macro, which works like a function: each caller imports it
+    and passes the values in, so it doesn't matter that the index reads
+    them from project.data.status and the detail page from status.
+
+      status  the entry's status text, like "In development" (optional)
+      slug    the entry's file name without extension ("waypoint"),
+              used to give the progress bar a unique id on the page
+      name    the entry's title, for the progress bar's accessible name
+
+    "In development" keeps the original look: a small label above an
+    indeterminate progress bar (no value, so it shows "in progress"
+    rather than a percentage). Any other status is a plain line of text.
+    No status: nothing is output. -#}
+{%- macro projectStatus(status, slug, name) %}
+{%- if status == "In development" %}
+      <div class="project-progress">
+        <label for="{{ slug }}-progress">{{ status }}</label>
+        <progress id="{{ slug }}-progress" aria-label="{{ name }} development progress">{{ status }}</progress>
+      </div>
+{%- elif status %}
+      <p>Status: {{ status }}</p>
+{%- endif %}
+{%- endmacro %}

@@ -173,9 +173,9 @@ nav a {
   border-bottom: 2px solid transparent;
 }
 
-/* The link to the page you're on. [aria-current] matches the attribute
-   with any value: "page" on most pages, "true" on the case study. It's
-   marked three ways (blue text, tinted background, bar underneath), so
+/* The link to the page you're on, or to the section it's in (Projects
+   on a project detail page). header.njk sets aria-current="page" on it.
+   It's marked three ways (blue text, tinted background, bar underneath), so
    it doesn't rely on color alone. */
 nav a[aria-current] {
   color: var(--color-accent);

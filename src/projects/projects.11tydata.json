@@ -1,0 +1,9 @@
+{
+  "layout": "project.njk",
+  "tags": "projects",
+  "permalink": "/projects/{{ page.fileSlug }}/",
+  "eleventyComputed": {
+    "documentTitle": "{{ title }} | James Villanueva",
+    "description": "{{ summary }}"
+  }
+}

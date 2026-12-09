@@ -5,10 +5,16 @@
     this file where {{ content }} is, inside <main>.
 
     Front matter this layout reads:
-      title        text for <title>                         (every page)
-      description  text for the meta description            (every page)
-      bodyClass    class on <body>, used by styles.css      (optional)
-      scripts      extra scripts, like ["/form.js"]         (optional)
+      title          text for <title>, the browser tab        (every page)
+      description    text for the meta description            (every page)
+      documentTitle  replaces title in <title> when set       (optional)
+      bodyClass      class on <body>, used by styles.css      (optional)
+      scripts        extra scripts, like ["/form.js"]         (optional)
+
+    documentTitle exists for project entries: their title is just the
+    project name ("WatchTower"), used for headings and links, while the
+    tab shows "WatchTower | James Villanueva". It's computed for every
+    entry in src/projects/projects.11tydata.json.
 
     Header and footer live in their own files in this folder and are
     pulled in with include tags, so each is written once for the site.
@@ -27,7 +33,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{{ description }}">
   <meta name="author" content="James Villanueva">
-  <title>{{ title }}</title>
+  <title>{{ documentTitle or title }}</title>
   <link rel="stylesheet" href="/styles.css">
   <link rel="icon" href="/images/headshot.jpg" type="image/jpeg">
   {#- theme.js has NO defer on purpose: it runs right here, before the
