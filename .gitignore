@@ -1,1 +1,6 @@
+# Installed packages: `npm install` recreates them from package-lock.json.
+node_modules/
+# Build output: `npm run build` recreates it.
+_site/
+# macOS Finder metadata.
 .DS_Store

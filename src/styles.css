@@ -313,7 +313,7 @@ footer {
   }
 }
 
-/* Home page intro (index.html). The photo gets a frame: surface-colored
+/* Home page intro (src/index.njk). The photo gets a frame: surface-colored
    padding, a thin border and a hard offset shadow. */
 section[aria-labelledby="intro-heading"] img {
   display: block;
@@ -455,7 +455,7 @@ article {
   margin-block: 1.5rem;
 }
 
-/* Fact panel (experiments.html + fact-panel.js). Built without Shadow DOM,
+/* Fact panel (src/experiments.njk + fact-panel.js). Built without Shadow DOM,
    so these normal rules reach the elements the script creates. */
 
 /* Page side: the portfolio sets the panel's custom properties.
@@ -543,7 +543,7 @@ fact-panel button {
 }
 
 /* "Compact view" is OUTSIDE <fact-panel> (it's the panel's sibling in
-   experiments.html), so the --fact-panel-* properties don't reach it. It
+   src/experiments.njk), so the --fact-panel-* properties don't reach it. It
    uses the site's variables directly instead. It's an on/off toggle, so
    it's outlined until it's pressed (see below). No display value, so its
    hidden attribute keeps working. */
@@ -605,7 +605,7 @@ fact-panel button:focus {
   outline-offset: 2px;
 }
 
-/* No-JavaScript fallback (experiments.html). The <noscript> sits right
+/* No-JavaScript fallback (src/experiments.njk). The <noscript> sits right
    after <fact-panel>, so the + (next sibling) combinator finds it. Its
    content only shows when JavaScript is off, so this rule never applies
    otherwise. It's boxed like the panel so the message sits where the
@@ -620,7 +620,7 @@ fact-panel + noscript p {
   box-shadow: 6px 6px 0 var(--color-shadow);
 }
 
-/* About page (about.html). Wider main so the story text column next to
+/* About page (src/about.njk). Wider main so the story text column next to
    the photo still gets ~70 characters per line. */
 .about-page main {
   --photo: 12rem;
@@ -754,7 +754,7 @@ fact-panel + noscript p {
   max-width: 70ch;
 }
 
-/* Contact page (form-with-js.html). Everything is scoped to
+/* Contact page (src/contact.njk). Everything is scoped to
    .contact-page so no other page changes. */
 .contact-page address {
   font-style: normal;
@@ -858,7 +858,7 @@ fact-panel + noscript p {
   border-color: var(--color-valid);
 }
 
-/* Part 3 message areas (form-with-js.html). Both start with the hidden
+/* Part 3 message areas (src/contact.njk). Both start with the hidden
    attribute and form.js removes it, so they never show without JS.
    No display is set on #error-area or #comments-info, so the hidden
    attribute keeps working. No transitions or animations, so nothing

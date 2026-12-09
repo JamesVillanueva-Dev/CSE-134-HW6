@@ -1,28 +1,48 @@
-# CSE 134B Homework 5
+# James Villanueva: Software Engineering Portfolio
 
-- Repository: https://github.com/JamesVillanueva-Dev/CSE-134-HW5
-- Deployed portfolio: https://jamesvillanueva-dev.github.io/CSE-134-HW5/
-- Web Component page: https://jamesvillanueva-dev.github.io/CSE-134-HW5/projects.html (the `<fact-panel>` near the top of the page)
+My portfolio site, for recruiters and hiring managers. It covers who I am, the projects I've built, my research and experience, my resume, and how to reach me. It's a static site built with [Eleventy](https://www.11ty.dev/) (v3) from Nunjucks templates, for CSE 134B Homework 6.
 
-## Homework 5, Part 4: static site generator exercise
+## Requirements
 
-The Eleventy (11ty) exercise is in [`ssg-exercise/`](ssg-exercise/). It rebuilds two portfolio pages, **Home** and **About**, from a shared layout with a shared footer. The commands to install, build and preview it are in [`ssg-exercise/README.md`](ssg-exercise/README.md).
+[Node.js](https://nodejs.org/). Tested with Node v26.13.0 and npm 11.20.0.
 
-The portfolio itself (the HTML files at the repo root) is unchanged and is still what GitHub Pages deploys. The empty `.nojekyll` file at the root stops GitHub Pages from running Jekyll, which would otherwise try to run the include tags in the exercise's Nunjucks templates and could break the deployment.
+## Commands
 
-## Design note: fact panel
+Run these from the repo root:
 
-**What the visitor wants:** a quick, fun random fact while browsing my projects, without leaving or reloading the page.
+```sh
+npm install     # install Eleventy, at the exact versions in package-lock.json
+npm run build   # build the complete site into _site/
+npm start       # build, serve it at http://localhost:8080/, and rebuild on every save
+```
 
-**One action: pressing "Get a new fact"**
+`npm start` keeps running until you press Ctrl+C. If port 8080 is busy, Eleventy picks another one and prints the address.
 
-1. The click listener calls `loadFact()`, which ignores the click if a request is already running (`isLoading`).
-2. It sets `isLoading`, gives the button `aria-disabled="true"`, and sets the status to "Loading a new fact…".
-3. `fetch()` sends a GET request to `API_URL` (the Useless Facts API) with `Accept: application/json` and a 10-second timeout (`AbortSignal.timeout(10000)`).
-4. I check `response.ok`, parse the JSON with `response.json()`, and make sure `text` is a non-empty string. A missing `source` falls back to "Useless Facts API".
-5. `showFact()` shows the fact and its source with `textContent`, so nothing from the API runs as HTML.
-6. The status says "New fact loaded." and the button reads "Get a new fact".
+The build output goes to **`_site/`**: plain HTML, CSS, JavaScript, images and the resume PDF, ready for any static host. `_site/` and `node_modules/` aren't committed (see `.gitignore`); `npm run build` and `npm install` recreate them.
 
-**What the visitor sees:** While waiting, the button looks unavailable (dimmer text, dashed border) and the status says "Loading a new fact…". On success, the new fact replaces the old one. If anything fails (network, timeout, HTTP error, bad JSON or no text), the last fact stays on screen, the status says "Couldn't load a new fact. Check your connection and press Try again." and the button becomes "Try again", which retries without a reload. Either way, `finally` removes `aria-disabled`.
+## Where things live
 
-**Other pieces:** The Compact view button, outside the component, toggles the observed `compact` attribute (hiding the source line) and saves the choice in localStorage under "hw5-fact-panel-mode". With JavaScript off, a `<noscript>` message shows instead.
+| Path | What it is |
+| --- | --- |
+| `eleventy.config.js` | Build settings: `src/` in, `_site/` out, which files are copied unchanged, and the HTML base plugin, which adds a path prefix to root-relative URLs when one is passed with `--pathprefix` |
+| `src/_includes/base.njk` | The shared layout every page uses: `<head>`, header, `<main>` and footer |
+| `src/_includes/header.njk` | Site header: name, theme toggle and main nav |
+| `src/_includes/footer.njk` | Site footer |
+| `src/_data/nav.json` | Main nav links (text and URL), in order |
+| `src/*.njk`, `src/projects/*.njk` | The pages, one file each (see below) |
+| `src/styles.css`, `src/theme.js`, `src/form.js`, `src/fact-panel.js`, `src/images/`, `src/resume.pdf` | Copied into `_site/` unchanged, at the same paths (`/styles.css`, `/images/...`) |
+
+### Pages
+
+Each page file holds front matter (`title`, `description`, and optionally `bodyClass` and `scripts`) and that page's main content. The layout adds everything else. Eleventy gives each page a folder URL: `src/about.njk` becomes `_site/about/index.html`, served at `/about/`.
+
+| URL | Source |
+| --- | --- |
+| `/` | `src/index.njk` |
+| `/about/` | `src/about.njk` |
+| `/projects/` | `src/projects.njk` |
+| `/projects/watchtower/` | `src/projects/watchtower.njk` |
+| `/research/` | `src/research.njk` |
+| `/experience/` | `src/experience.njk` |
+| `/contact/` | `src/contact.njk` (uses `/form.js`) |
+| `/experiments/` | `src/experiments.njk` (uses `/fact-panel.js`; linked from the footer) |

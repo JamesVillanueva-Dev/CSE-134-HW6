@@ -1,0 +1,34 @@
+{#- header.njk: the site header on every page, included by base.njk.
+
+    The nav links come from src/_data/nav.json. Eleventy loads each file
+    in _data/ as global data named after the file, so the list is
+    available here as "nav". To add, remove or reorder a link, edit only
+    nav.json.
+
+    aria-current tells screen readers which link is "here", and
+    styles.css highlights it (nav a[aria-current]):
+      "page"  on the link whose URL matches this page exactly;
+      "true"  on a section this page is inside, like Projects on the
+              WatchTower case study (/projects/watchtower/ starts with
+              /projects/). Home ("/") is left out of that check, because
+              every URL starts with "/".
+
+    page.url is the URL of the page being built ("/", "/about/"...).
+    It never includes the path prefix, so these checks work for local
+    and GitHub Pages builds alike.
+
+    The first line has no indent of its own: it lines up with the
+    include tag in base.njk. -#}
+<header>
+    <p><a href="/">James Villanueva</a></p>
+    {#- Hidden in the HTML. theme.js reveals it once JavaScript is
+        running, so it never shows when it couldn't work. #}
+    <button type="button" id="theme-toggle" aria-pressed="false" hidden>Dark theme</button>
+    <nav aria-label="Main">
+      <ul>
+        {%- for item in nav %}
+        <li><a href="{{ item.url }}"{% if item.url == page.url %} aria-current="page"{% elif item.url != "/" and page.url.startsWith(item.url) %} aria-current="true"{% endif %}>{{ item.text }}</a></li>
+        {%- endfor %}
+      </ul>
+    </nav>
+  </header>

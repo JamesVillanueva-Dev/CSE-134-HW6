@@ -1,4 +1,5 @@
-// form.js: progressive enhancement for form-with-js.html.
+// form.js: progressive enhancement for the Contact page
+// (src/contact.njk, served at /contact/).
 //
 // The form already works without this file: HTML attributes (required,
 // type="email", minlength, maxlength) make the browser block bad

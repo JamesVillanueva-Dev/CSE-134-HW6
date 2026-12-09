@@ -1,12 +1,16 @@
-{#- footer.njk: the shared footer, copied from the portfolio pages.
-    layout.njk pulls it in with an include tag, so it's only written
-    once here and appears on both Home and About. -#}
+{#- footer.njk: the site footer on every page, included by base.njk.
+    It's written only here, so a change in this file reaches every page
+    on the next build.
+
+    Experiments is linked from the footer and not the main nav, because
+    it's separate from the portfolio. It gets aria-current="page" on the
+    Experiments page, like the nav links do. -#}
 <footer>
     <ul>
       <li><a href="https://github.com/JamesVillanueva-Dev">GitHub</a></li>
       <li><a href="https://www.linkedin.com/in/jamesuvillanueva">LinkedIn</a></li>
       <li><a href="mailto:j8villanueva@ucsd.edu">Email</a></li>
-      <li><a href="experiments.html">HTML experiments</a></li>
+      <li><a href="/experiments/"{% if page.url == "/experiments/" %} aria-current="page"{% endif %}>Experiments</a></li>
     </ul>
     <p><small>&copy; 2026 James Villanueva</small></p>
   </footer>

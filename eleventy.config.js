@@ -1,34 +1,62 @@
-// eleventy.config.js: settings for the Eleventy (11ty) build.
+// eleventy.config.js: build settings for the portfolio.
 //
-// Eleventy looks for a file with this name in the folder you run it
-// from, so `npm run build` and `npm start` pick it up automatically.
+// Eleventy (11ty) is a static site generator. `npm run build` reads the
+// templates in src/, wraps each page in the shared layout, and writes
+// plain HTML files to _site/. That folder is the complete site: there's
+// no server code, so any static host (GitHub Pages) can serve it as is.
 //
-// This file is an ES module (it uses `export`), because package.json
-// has "type": "module". That's the format Eleventy v3's docs use.
+// Eleventy finds this file because of its name and because it's in the
+// folder the npm scripts run from (the repo root). It's an ES module
+// (import/export) because package.json has "type": "module".
 
-// The default export is a function Eleventy calls once at startup.
-// It passes in eleventyConfig, an object with methods for changing
-// how the build works.
+// HtmlBasePlugin ships with Eleventy, so there's nothing extra to install.
+import { HtmlBasePlugin } from "@11ty/eleventy";
+
+// The default export is a function Eleventy calls once at startup. It
+// passes in eleventyConfig, the object used to change how the build works.
 export default function (eleventyConfig) {
-  // Passthrough copy: copy these files into the output folder exactly
-  // as they are, without treating them as templates. Paths start from
-  // this project folder. Eleventy drops the input folder name, so
-  // "src/styles.css" ends up at "_site/styles.css".
-  eleventyConfig.addPassthroughCopy("src/styles.css");
+  // --- Path prefix (for GitHub Pages) ------------------------------------
+  //
+  // Every internal link and asset in the templates starts with "/", like
+  // href="/about/" or src="/theme.js". That works when the site is at the
+  // root of a domain, as in the local preview (http://localhost:8080/).
+  //
+  // GitHub Pages serves this repo from a subfolder, /CSE-134-HW6/, where
+  // "/about/" would point outside the site. HtmlBasePlugin fixes that at
+  // build time: in the finished HTML it rewrites every URL that starts
+  // with "/" (in href, src, srcset and similar attributes) to start with
+  // the path prefix instead, so "/about/" becomes "/CSE-134-HW6/about/".
+  //
+  // The prefix is deliberately NOT set in this file. It's passed on the
+  // command line when building for GitHub Pages:
+  //   npx @11ty/eleventy --pathprefix=/CSE-134-HW6/
+  // Without the flag the prefix is "/", the plugin changes nothing, and
+  // local builds keep working at the root.
+  eleventyConfig.addPlugin(HtmlBasePlugin);
 
-  // Only the two images the pages use: the headshot in both formats.
-  // The <picture> element on both pages offers the .webp first and
-  // falls back to the .jpg, and the .jpg is also the favicon.
-  eleventyConfig.addPassthroughCopy("src/images/headshot.jpg");
-  eleventyConfig.addPassthroughCopy("src/images/headshot.webp");
+  // --- Passthrough copy --------------------------------------------------
+  //
+  // These files aren't templates, so Eleventy copies them to _site/
+  // unchanged. It drops the input folder from the path: "src/styles.css"
+  // is written to "_site/styles.css" and served at "/styles.css", the same
+  // URLs the site used before it moved to Eleventy.
+  eleventyConfig.addPassthroughCopy("src/styles.css"); // every page
+  eleventyConfig.addPassthroughCopy("src/theme.js"); // light/dark theme, every page
+  eleventyConfig.addPassthroughCopy("src/form.js"); // Contact form messages
+  eleventyConfig.addPassthroughCopy("src/fact-panel.js"); // Web Component on Experiments
+  eleventyConfig.addPassthroughCopy("src/images"); // the whole folder
+  eleventyConfig.addPassthroughCopy("src/resume.pdf");
 }
 
-// Folder settings. A separate named export, because Eleventy needs to
-// know the folders before it runs the function above.
+// Folder settings. This is a separate named export because Eleventy needs
+// the folders before it runs the function above. includes and data are
+// relative to input, and the values below are Eleventy's defaults, written
+// out so the folder layout is visible in one place.
 export const config = {
   dir: {
-    input: "src", // where the templates live (index.njk, about.njk...)
-    output: "_site", // where the finished HTML is written
-    // _includes (layouts and partials) is looked up inside "src".
+    input: "src", // pages, layouts, data and assets
+    includes: "_includes", // src/_includes/: the base layout, header and footer
+    data: "_data", // src/_data/: global data files, like nav.json
+    output: "_site", // the built site (not committed: see .gitignore)
   },
 };

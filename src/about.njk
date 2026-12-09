@@ -1,22 +1,17 @@
 ---
-# Front matter: settings for this page, between the two --- lines.
-# It's YAML. Values are quoted because some contain ":" or "|".
-layout: layout.njk        # wrap this page in _includes/layout.njk
+# About page, served at /about/.
+layout: base.njk
 title: "About | James Villanueva"
 description: "James Villanueva's story: a first-generation CS student at UC San Diego."
-bodyClass: "about-page"   # same <body> class as the portfolio's about.html
-permalink: "about.html"   # write the output to _site/about.html
-#
-# Below the front matter: the <main> content of the portfolio's
-# about.html, unchanged.
+bodyClass: "about-page"
 ---
     <h1>About me</h1>
 
     <section aria-labelledby="story-heading">
       <h2 id="story-heading">My story</h2>
       <picture>
-        <source srcset="images/headshot.webp" type="image/webp">
-        <img src="images/headshot.jpg" alt="Headshot of James Villanueva" width="400" height="400">
+        <source srcset="/images/headshot.webp" type="image/webp">
+        <img src="/images/headshot.jpg" alt="Headshot of James Villanueva" width="400" height="400">
       </picture>
       <svg width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="JV monogram">
         <circle cx="48" cy="48" r="44" fill="none" stroke="black" stroke-width="3"/>

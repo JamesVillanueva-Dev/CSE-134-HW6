@@ -1,16 +1,15 @@
 {
-  "name": "ssg-exercise",
+  "name": "cse-134-hw6",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "James Villanueva's software engineering portfolio, built with Eleventy.",
+  "private": true,
+  "type": "module",
   "scripts": {
     "build": "eleventy",
     "start": "eleventy --serve"
   },
-  "keywords": [],
-  "author": "",
+  "author": "James Villanueva",
   "license": "ISC",
-  "type": "module",
   "devDependencies": {
     "@11ty/eleventy": "^3.1.8"
   }

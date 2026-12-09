@@ -1,0 +1,57 @@
+---
+# Contact page, served at /contact/.
+# The form works without JavaScript (HTML validation, then a POST to
+# httpbin.org). /form.js adds in-page error messages and the
+# character counter.
+layout: base.njk
+title: "Contact | James Villanueva"
+description: "Get in touch with James Villanueva."
+bodyClass: "contact-page"
+scripts: ["/form.js"]
+---
+    <h1>Contact</h1>
+    <p>The fastest way to reach me is email. You can also use the form below.</p>
+
+    <section aria-labelledby="links-heading">
+      <h2 id="links-heading">Find me online</h2>
+      <ul>
+        <li><a href="mailto:j8villanueva@ucsd.edu">j8villanueva@ucsd.edu</a></li>
+        <li><a href="https://www.linkedin.com/in/jamesuvillanueva">LinkedIn</a></li>
+        <li><a href="https://github.com/JamesVillanueva-Dev">GitHub</a></li>
+      </ul>
+      <address>
+        James Villanueva<br>
+        UC San Diego<br>
+        La Jolla, California
+      </address>
+    </section>
+
+    <section aria-labelledby="form-heading">
+      <h2 id="form-heading">Send a message</h2>
+      <form action="https://httpbin.org/post" method="post" class="contact-form">
+        <div class="field">
+          <label for="name">Name (required)</label>
+          <p class="hint" id="name-hint">Up to 100 characters.</p>
+          <input type="text" id="name" name="name" autocomplete="name" required minlength="1" maxlength="100" aria-describedby="name-hint name-error">
+        </div>
+        <div class="field">
+          <label for="email">Email (required)</label>
+          <p class="hint" id="email-hint">For example, name@example.com.</p>
+          <input type="email" id="email" name="email" autocomplete="email" required aria-describedby="email-hint email-error">
+        </div>
+        <div class="field">
+          <label for="comments">Comments (required)</label>
+          <p class="hint" id="comments-hint">10 to 1,000 characters.</p>
+          <textarea id="comments" name="comments" rows="6" required minlength="10" maxlength="1000" aria-describedby="comments-hint comments-info comments-error"></textarea>
+        </div>
+        <p id="comments-info" hidden></p>
+        <input type="hidden" name="possible_bot" value="true">
+        <input type="hidden" name="form-errors" id="form-errors-field">
+        <button type="submit">Send message</button>
+        <div id="error-area" aria-live="polite" hidden>
+          <p id="name-error"></p>
+          <p id="email-error"></p>
+          <p id="comments-error"></p>
+        </div>
+      </form>
+    </section>
