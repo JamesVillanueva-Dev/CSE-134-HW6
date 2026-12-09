@@ -39,6 +39,23 @@ The build is plain static files, so any static host can serve it. Either:
 - run `npm run build` and upload the contents of `_site/` to the host, or
 - point the host at this repo with build command `npm run build` and output folder `_site`.
 
+## Rebuild checks (Parts 1 and 2)
+
+### Part 1: shared layout
+
+Every page's shell comes from four files: [`src/_includes/base.njk`](src/_includes/base.njk) (the layout), [`header.njk`](src/_includes/header.njk), [`footer.njk`](src/_includes/footer.njk), and the nav links in [`src/_data/nav.json`](src/_data/nav.json). Edit one of them, for example change a footer link, rebuild, and the change shows up on every page, such as [Home](https://jamesvillanueva-dev.github.io/CSE-134-HW6/), [About](https://jamesvillanueva-dev.github.io/CSE-134-HW6/about/), [Projects](https://jamesvillanueva-dev.github.io/CSE-134-HW6/projects/), [Contact](https://jamesvillanueva-dev.github.io/CSE-134-HW6/contact/) and [WatchTower](https://jamesvillanueva-dev.github.io/CSE-134-HW6/projects/watchtower/).
+
+### Part 2: projects collection
+
+- Source: [`src/projects/*.md`](src/projects/), one Markdown file per project, with front matter.
+- [`src/projects/projects.11tydata.json`](src/projects/projects.11tydata.json) gives every entry its layout, tag and URL.
+- [`src/_includes/project.njk`](src/_includes/project.njk) is the one detail template.
+- [`src/projects.njk`](src/projects.njk) is the index.
+
+**Adding an entry:** My Dashboard, the third entry, was added by creating only `src/projects/my-dashboard.md` (commit `6f6bf84`, which changes that one file). After the rebuild it appeared on the [index](https://jamesvillanueva-dev.github.io/CSE-134-HW6/projects/) and got its own [detail page](https://jamesvillanueva-dev.github.io/CSE-134-HW6/projects/my-dashboard/).
+
+**Renaming an entry:** changing a project's `title` in its `.md` file and rebuilding updates the index, its detail page and the homepage's featured cards.
+
 ## Where things live
 
 | Path | What it is |
