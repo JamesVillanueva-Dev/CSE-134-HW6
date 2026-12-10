@@ -11,7 +11,9 @@
 layout: base.njk
 title: "James Villanueva | Software Engineer"
 description: "Portfolio of James Villanueva, computer science student at UC San Diego building full-stack web apps."
-bodyClass: "block-cards"
+# "block-cards" gives the project cards their shared look (also used on
+# /projects/); "home-page" scopes this page's own layout in styles.css.
+bodyClass: "block-cards home-page"
 ---
     <section aria-labelledby="intro-heading">
       <h1 id="intro-heading">James Villanueva</h1>
@@ -31,15 +33,20 @@ bodyClass: "block-cards"
       {#- Generated from the same entries as the Projects page (see the
           comment in src/projects.njk): every entry with featured: true
           in its front matter, in "order" order. Each title links to the
-          entry's detail page. #}
-      {%- for project in collections.projects | sort(attribute="data.order") %}
-      {%- if project.data.featured %}
-      <project-card>
-        <h3><a href="{{ project.url }}">{{ project.data.title }}</a></h3>
-        <p>{{ project.data.summary }}</p>
-      </project-card>
-      {%- endif %}
-      {%- endfor %}
+          entry's detail page.
+          The div is only for layout: styles.css (.card-grid) places the
+          cards in a responsive grid, one column on phones and up to
+          three on wide screens. #}
+      <div class="card-grid">
+        {%- for project in collections.projects | sort(attribute="data.order") %}
+        {%- if project.data.featured %}
+        <project-card>
+          <h3><a href="{{ project.url }}">{{ project.data.title }}</a></h3>
+          <p>{{ project.data.summary }}</p>
+        </project-card>
+        {%- endif %}
+        {%- endfor %}
+      </div>
       <p><a href="/projects/">See all projects</a></p>
     </section>
 

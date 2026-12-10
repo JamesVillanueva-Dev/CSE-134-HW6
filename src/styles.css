@@ -30,7 +30,18 @@
      uses the first one in the list that the computer has. */
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --max-width: calc(70ch + 2 * var(--space)); /* ~70 characters per line plus main's padding */
-  --space: 1.5rem;
+  /* Spacing scale. Each step is clearly bigger than the one before, so
+     spacing can show what belongs together: small steps inside a group
+     (a heading and its text), big steps between groups (sections). New
+     rules should pick one of these instead of a one-off value, so
+     spacing stays consistent and can be changed in one place. */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem; /* 8px */
+  --space-3: 1rem; /* 16px: a heading to its content */
+  --space-4: 1.5rem; /* 24px: page and card padding, between cards */
+  --space-5: 2.5rem; /* 40px: between side-by-side columns */
+  --space-6: 4rem; /* 64px: between the home page's sections */
+  --space: var(--space-4); /* the original name, used all over this file */
   --color-link: #23408e;
   --color-link-hover: #162a5e;
   /* Focus ring: at least 3:1 against --color-bg and --color-surface,
@@ -313,25 +324,72 @@ footer {
   }
 }
 
-/* Home page intro (src/index.njk). The photo gets a frame: surface-colored
-   padding, a thin border and a hard offset shadow. */
+/* Home page (src/index.njk, which sets bodyClass "home-page"). */
+
+/* Home is wider than the other pages: 60rem of content instead of ~70
+   characters. That gives the hero room for the name on one line next
+   to the photo, and lets the featured cards sit three across. Text
+   lines don't get longer: paragraphs keep a 70ch limit (below). The
+   bottom padding leaves a clear gap before the footer. */
+.home-page main {
+  max-width: calc(60rem + 2 * var(--space));
+  padding-bottom: var(--space-5);
+}
+
+/* Big space BETWEEN sections, small space INSIDE them, so each section
+   reads as one group. The gap comes only from the section's top
+   margin, so headings drop their own top margin and the last thing in
+   each section drops its bottom margin (otherwise they'd add up and the
+   gaps would be uneven). */
+.home-page main > section + section {
+  margin-top: var(--space-6);
+}
+
+.home-page main h2 {
+  margin: 0 0 var(--space-3);
+}
+
+.home-page main > section > :last-child {
+  margin-bottom: 0;
+}
+
+.home-page main > section > p {
+  max-width: 70ch;
+}
+
+/* Hero (the intro section). On narrow screens it's one column in HTML
+   order: name, photo, text, links, with --space-4 between each. */
+
+/* <picture> is inline by default, so it's made a block to give it a
+   width and a margin. The photo inside fills it, up to 18rem. */
+section[aria-labelledby="intro-heading"] picture {
+  display: block;
+  max-width: 18rem;
+  margin-bottom: var(--space-4);
+}
+
+/* The photo gets a frame: surface-colored padding, a thin border and a
+   hard offset shadow. */
 section[aria-labelledby="intro-heading"] img {
   display: block;
   width: 100%;
-  max-width: 18rem;
-  margin-block: 0.5rem 1.5rem;
   padding: 0.5rem;
   background-color: var(--color-surface);
   border: 1px solid var(--color-text);
   box-shadow: 8px 8px 0 var(--color-shadow);
 }
 
-/* The two links under the intro sit in one row, wrapping if needed. */
+section[aria-labelledby="intro-heading"] > p {
+  margin-bottom: var(--space-4);
+}
+
+/* The two links under the intro sit in one row, wrapping if needed
+   (row gap, then column gap). */
 section[aria-labelledby="intro-heading"] > div {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1.5rem;
+  gap: var(--space-3) var(--space-4);
 }
 
 /* The first link ("View my resume") looks like a filled button. It's
@@ -351,14 +409,24 @@ section[aria-labelledby="intro-heading"] > div > a:first-child:hover {
 
 /* On wide screens: text on the left, photo on the right. The HTML order
    is h1, picture, p, div, so each piece is placed by column and row.
-   The picture spans all three rows of the right column. On narrow
-   screens none of this applies, and it's one column in HTML order. */
+   On narrow screens none of this applies, and it's one column in HTML
+   order. */
 @media (min-width: 48rem) {
   section[aria-labelledby="intro-heading"] {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 16rem;
-    column-gap: 2.5rem;
-    align-items: center;
+    /* The text gets 3 parts of the width and the photo 2, so the name
+       fits on one line. minmax(0, ...) lets a column shrink below its
+       content's width instead of pushing past the page edge. */
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    /* Name, text and links, then a flexible row that takes up the
+       photo's extra height. Without it the photo (taller than the text)
+       would stretch the three text rows apart. Same idea as the About
+       page's story grid. */
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: var(--space-5);
+    /* Everything starts at the top of its area, so the photo's top
+       lines up with the top of the name. */
+    align-items: start;
   }
 
   #intro-heading {
@@ -366,9 +434,16 @@ section[aria-labelledby="intro-heading"] > div > a:first-child:hover {
     grid-row: 1;
   }
 
+  /* The picture spans every row of the right column (1 / -1 means from
+     the first line to the last). It sits at the column's right edge, in
+     line with the right edge of the cards below. No bottom margin here:
+     the grid does the spacing. */
   section[aria-labelledby="intro-heading"] picture {
     grid-column: 2;
-    grid-row: 1 / span 3;
+    grid-row: 1 / -1;
+    justify-self: end;
+    width: 100%;
+    margin-bottom: 0;
   }
 
   section[aria-labelledby="intro-heading"] > p {
@@ -402,6 +477,14 @@ project-card a {
 project-card > :first-child,
 article > :first-child {
   margin-top: 0;
+}
+
+/* The same at the bottom: the last thing (usually a paragraph) drops
+   its bottom margin. Otherwise that margin adds to the padding, and the
+   space under the text is bigger than the space above it. */
+project-card > :last-child,
+article > :last-child {
+  margin-bottom: 0;
 }
 
 .project-progress {
@@ -448,11 +531,38 @@ article {
 }
 
 /* Home and Projects: the cards stack, with room between them for the
-   shadow. */
+   shadow. Padding comes from the project-card rule above (var(--space),
+   the same as articles), so cards and articles match. */
 .block-cards project-card {
   display: block;
-  padding: 1.25rem;
-  margin-block: 1.5rem;
+  margin-block: var(--space-4);
+}
+
+/* Featured projects on Home: a responsive grid instead of a stack.
+   - auto-fit makes as many columns as fit, each at least 18rem wide,
+     and 1fr shares out the leftover width, so the cards fill the row.
+     Home's 60rem fits three; a phone gets one.
+   - min(18rem, 100%) lets a column shrink on screens narrower than
+     18rem, where a fixed 18rem column would stick out past the edge.
+   - Grid items stretch to the tallest item in their row by default, so
+     the cards in a row are the same height.
+   - The gap leaves room for each card's 6px offset shadow. */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: var(--space-4);
+}
+
+/* The grid's gap spaces the cards, so they drop the stacked cards'
+   margin. Same specificity as ".block-cards project-card" but later in
+   the file, so it wins. */
+.card-grid > project-card {
+  margin: 0;
+}
+
+/* "See all projects" under the grid. */
+.card-grid + p {
+  margin-top: var(--space-4);
 }
 
 /* Fact panel (src/experiments.njk + fact-panel.js). Built without Shadow DOM,
