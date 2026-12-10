@@ -620,6 +620,177 @@ fact-panel + noscript p {
   box-shadow: 6px 6px 0 var(--color-shadow);
 }
 
+/* Recent activity (src/_includes/project.njk + repo-activity.js), on
+   project pages with a GitHub repo. Same setup as the fact panel above:
+   built without Shadow DOM, so these normal rules reach the elements the
+   script creates. */
+
+/* Page side: the one place that connects the component to the site's
+   colors. The rules after this one only read --repo-activity-* names.
+   Like the fact panel's, these point at site variables, so the dark
+   theme works automatically: theme.js switches the site variables, and
+   these follow. */
+repo-activity {
+  --repo-activity-background: var(--color-surface);
+  --repo-activity-text: var(--color-text);
+  --repo-activity-muted: var(--color-muted); /* the commit dates */
+  --repo-activity-border: var(--color-text);
+  --repo-activity-accent: var(--color-accent); /* the Refresh button's fill */
+  --repo-activity-link: var(--color-link); /* "View commit", fallback link */
+  --repo-activity-link-hover: var(--color-link-hover);
+  --repo-activity-shadow: var(--color-shadow); /* the box's offset shadow */
+}
+
+/* Component side: every color below comes from a --repo-activity-*
+   property. The fallback in var(name, fallback) is used if a property
+   isn't set (for example on a page without the rule above). The
+   fallbacks are light colors (#1f2328 text and border on #ffffff, a
+   #23408e accent, #57606a dates), so the box is still readable.
+
+   Unlike the fact panel, the box isn't limited to :defined. Without
+   JavaScript this element isn't empty: it holds the fallback link, which
+   gets the same box. When the script runs, the live list appears in the
+   same box, so nothing jumps around. Custom tags are display: inline by
+   default, so this also makes it a block. */
+repo-activity {
+  display: block;
+  margin-block: 1rem 1.5rem;
+  padding: 1.25rem;
+  color: var(--repo-activity-text, #1f2328);
+  background-color: var(--repo-activity-background, #ffffff);
+  border: 1px solid var(--repo-activity-border, #1f2328);
+  box-shadow: 6px 6px 0 var(--repo-activity-shadow, #c8d3f0);
+  overflow-wrap: anywhere; /* long commit messages wrap at 320px */
+}
+
+/* With JavaScript off the element never becomes :defined, so this only
+   matches the fallback paragraph. The box's padding is space enough. */
+repo-activity:not(:defined) p {
+  margin: 0;
+}
+
+repo-activity a {
+  color: var(--repo-activity-link, #23408e);
+}
+
+/* The global a:hover rule would switch to the site's hover color; this
+   keeps hover inside the component's own properties. */
+repo-activity a:hover {
+  color: var(--repo-activity-link-hover, #162a5e);
+}
+
+/* The list of commits. The reset at the top of this file removes list
+   padding, so this puts room for the numbers (1 = newest) back. The
+   space under the list lives here, not on the button, so there's no gap
+   at the top of the box while the first request loads (the list is
+   hidden then). */
+repo-activity ol {
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+repo-activity li + li {
+  margin-top: 0.75rem; /* + (next sibling): space between commits */
+}
+
+repo-activity .commit-message {
+  margin: 0;
+  font-weight: bold;
+}
+
+/* The date and "View commit" on one line under the message. gap puts
+   space between them, so no separator character is needed. flex-wrap
+   lets them stack if a very narrow screen can't fit both. */
+repo-activity .commit-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+repo-activity time {
+  color: var(--repo-activity-muted, #57606a);
+}
+
+/* Status line ("Loading recent commits…" and so on). It's the last
+   child, so no bottom margin inside the box. */
+repo-activity [role="status"] {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+}
+
+/* "Refresh" / "Try again" is INSIDE <repo-activity>, so it reads the
+   component's properties. It's the box's main action, so it's filled
+   with the accent color, like the fact panel's button. */
+repo-activity button {
+  color: var(--repo-activity-background, #ffffff);
+  background-color: var(--repo-activity-accent, #23408e);
+  border: 1px solid var(--repo-activity-accent, #23408e);
+  border-radius: 0;
+  padding: 0.5rem 0.9rem;
+  cursor: pointer;
+}
+
+/* "Show more commits" is OUTSIDE <repo-activity> (right before it in
+   project.njk), so the --repo-activity-* properties don't reach it. It
+   uses the site's variables directly, and looks like the fact panel's
+   "Compact view" toggle: outlined until pressed. No display value, so
+   its hidden attribute keeps working. */
+#activity-toggle {
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-text);
+  border-radius: 0;
+  padding: 0.5rem 0.9rem;
+  cursor: pointer;
+}
+
+/* Hover underlines the text but keeps the colors, so it doesn't look
+   like the pressed state below. */
+#activity-toggle:hover,
+repo-activity button:hover {
+  text-decoration: underline;
+}
+
+/* While commits load, repo-activity.js sets aria-disabled="true" on the
+   button. Same look as the fact panel's busy button: no fill, a dashed
+   border, dimmer text (65% text color mixed with 35% background, still
+   at least 4.5:1), and a busy pointer. It comes after the hover rule
+   with the same specificity, so it wins and hovering doesn't
+   underline. */
+repo-activity button[aria-disabled="true"] {
+  color: color-mix(
+    in srgb,
+    var(--repo-activity-text, #1f2328) 65%,
+    var(--repo-activity-background, #ffffff)
+  );
+  background-color: var(--repo-activity-background, #ffffff);
+  border-color: var(--repo-activity-border, #1f2328);
+  border-style: dashed;
+  cursor: progress;
+  text-decoration: none;
+}
+
+/* aria-pressed="true" (showing more) fills the button in, so the state
+   shows by shape, not just color. */
+#activity-toggle[aria-pressed="true"] {
+  color: var(--color-surface);
+  background-color: var(--color-text);
+}
+
+/* Focus ring for both buttons and the links inside the box. The global
+   focus rule already does this; it's repeated here so the component's
+   styles are complete in one place. It uses the site's --color-focus
+   (not a component property), because the ring is drawn outside the
+   element, over the page as well as the box. */
+#activity-toggle:focus,
+repo-activity button:focus,
+repo-activity a:focus {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 /* About page (src/about.njk). Wider main so the story text column next to
    the photo still gets ~70 characters per line. */
 .about-page main {

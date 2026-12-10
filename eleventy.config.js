@@ -44,6 +44,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("src/theme.js"); // light/dark theme, every page
   eleventyConfig.addPassthroughCopy("src/form.js"); // Contact form messages
   eleventyConfig.addPassthroughCopy("src/fact-panel.js"); // Web Component on Experiments
+  eleventyConfig.addPassthroughCopy("src/repo-activity.js"); // Web Component on project pages with a GitHub repo
   eleventyConfig.addPassthroughCopy("src/images"); // the whole folder
   eleventyConfig.addPassthroughCopy("src/resume.pdf");
 }

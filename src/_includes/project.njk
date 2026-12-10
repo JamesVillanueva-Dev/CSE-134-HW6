@@ -57,3 +57,45 @@ layout: base.njk
       {#- The Markdown body. "| safe" because it's HTML we wrote. #}
 {{ content | safe }}
     </article>
+    {#- Recent activity (HW6 Part 3): the <repo-activity> Web Component,
+        which shows the project's latest commits (src/repo-activity.js).
+        It reads GitHub's API, so it only appears when the entry's repo
+        is on GitHub. Entries without a repo (WatchTower, Waypoint) get
+        no section and no script.
+
+        The component wants "owner/name", so it's cut out of the repo
+        address, step by step:
+          repo            https://github.com/JamesVillanueva-Dev/my-dashboard
+          replace(...)    JamesVillanueva-Dev/my-dashboard
+          split("/")      ["JamesVillanueva-Dev", "my-dashboard"]
+          slice(0, 2)     the first two parts, which drops anything after
+                          the name (like "/tree/main" or a trailing "/")
+          join("/")       JamesVillanueva-Dev/my-dashboard
+        split, slice and join are JavaScript's own string and array
+        methods; Nunjucks lets a template call them. #}
+    {%- if repo and repo.startsWith("https://github.com/") %}
+      {%- set repoPath = repo | replace("https://github.com/", "") %}
+      {%- set repoPath = repoPath.split("/").slice(0, 2).join("/") %}
+
+    <section aria-labelledby="activity-heading">
+      <h2 id="activity-heading">Recent activity</h2>
+      <p>The latest commits from this project's GitHub repository.</p>
+      {#- The control on the page for the component: it adds or removes
+          the component's "expanded" attribute (3 commits or up to 10).
+          It starts hidden, so it never shows without JavaScript, where
+          it couldn't do anything; repo-activity.js reveals it. #}
+      <button type="button" id="activity-toggle" aria-pressed="false" hidden>Show more commits</button>
+      {#- The link inside is the fallback. With JavaScript off it's what
+          visitors get: GitHub's own list of the repo's commits. When the
+          script runs, the component replaces it with the live list. #}
+      <repo-activity repo="{{ repoPath }}">
+        <p><a href="https://github.com/{{ repoPath }}/commits">See recent commits on GitHub</a></p>
+      </repo-activity>
+      {#- The script is loaded here instead of from base.njk's <head>, so
+          only pages that render this section download it. defer works
+          the same in the body: the file runs once the whole page has
+          been parsed. HtmlBasePlugin adds the path prefix to this src
+          like to every other URL. #}
+      <script src="/repo-activity.js" defer></script>
+    </section>
+    {%- endif %}

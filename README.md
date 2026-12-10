@@ -71,7 +71,7 @@ Every page's shell comes from four files: [`src/_includes/base.njk`](src/_includ
 | `src/projects/projects.11tydata.json` | Settings every project entry gets: detail layout, `projects` tag, URL, tab title and meta description |
 | `src/_includes/project.njk` | The one template for every project detail page |
 | `src/_includes/project-status.njk` | A project's status line, shared by the index cards and the detail pages |
-| `src/styles.css`, `src/theme.js`, `src/form.js`, `src/fact-panel.js`, `src/images/`, `src/resume.pdf` | Copied into `_site/` unchanged, at the same paths (`/styles.css`, `/images/...`) |
+| `src/styles.css`, `src/theme.js`, `src/form.js`, `src/fact-panel.js`, `src/repo-activity.js`, `src/images/`, `src/resume.pdf` | Copied into `_site/` unchanged, at the same paths (`/styles.css`, `/images/...`) |
 
 ### Pages
 
@@ -82,7 +82,7 @@ Each page file holds front matter (`title`, `description`, and optionally `bodyC
 | `/` | `src/index.njk` |
 | `/about/` | `src/about.njk` |
 | `/projects/` | `src/projects.njk` (cards generated from `src/projects/*.md`) |
-| `/projects/<name>/` | `src/projects/<name>.md`, built with `src/_includes/project.njk` |
+| `/projects/<name>/` | `src/projects/<name>.md`, built with `src/_includes/project.njk` (uses `/repo-activity.js` when the entry's `repo` is on GitHub) |
 | `/research/` | `src/research.njk` |
 | `/experience/` | `src/experience.njk` |
 | `/contact/` | `src/contact.njk` (uses `/form.js`) |
@@ -99,7 +99,7 @@ Each project is one Markdown file in `src/projects/`. Its front matter and body 
 | `order` | yes | Sort order on `/projects/` and Home, lowest first |
 | `status` | no | For example `In development`, which shows the progress bar |
 | `stack` | no | YAML list of tools, shown on the detail page |
-| `repo` | no | Link to the source code, shown on the detail page |
+| `repo` | no | Link to the source code, shown on the detail page. A GitHub address (`https://github.com/<owner>/<name>`) also adds a "Recent activity" section with the latest commits |
 | `featured` | no | `true` to show the card on Home |
 
 The Markdown body below the front matter becomes the rest of the detail page.
