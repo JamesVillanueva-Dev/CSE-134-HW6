@@ -326,6 +326,7 @@ class RepoActivity extends HTMLElement {
         {
           headers: { Accept: "application/vnd.github+json" },
           signal: AbortSignal.timeout(10000),
+          cache: "no-cache",
         }
       );
 
