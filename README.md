@@ -105,3 +105,80 @@ Each project is one Markdown file in `src/projects/`. Its front matter and body 
 The Markdown body below the front matter becomes the rest of the detail page.
 
 To add a project, create `src/projects/<name>.md` with that front matter and body. The next build adds its card and creates its detail page; no other file needs to change, because `projects.11tydata.json` gives every file in the folder its layout, tag and URL.
+
+## Portfolio Walkthrough
+
+### 1. Visitor task and design decisions
+
+**Who the site is for and their task.** My site is for interviewers and recruiters trying to find out who I am as an engineer. One task they come to do is look into a specific project to see what it is and whether it's real, active work.
+
+**Their route from the homepage.** From the [homepage](https://jamesvillanueva-dev.github.io/CSE-134-HW6/), they click the **My Dashboard** card under *Featured projects* (or **Projects** in the nav, then [My Dashboard](https://jamesvillanueva-dev.github.io/CSE-134-HW6/projects/my-dashboard/)). On that page, the **Recent activity** section lists the project's latest commits. **Show more commits** expands the list from 3 to 10, and each **View commit** link opens that commit on GitHub.
+
+**Why the component is there.** The widget is on the project page because that's where someone goes to check out more specific details about a project. It isn't on the homepage, where it would just be a random extra. Seeing actual commits shows that the project exists and what I've worked on recently, and the links let them jump straight to the code.
+
+**Which files do what.**
+- Shared layout: `src/_includes/base.njk`, `src/_includes/header.njk`, `src/_includes/footer.njk`, and the nav links in `src/_data/nav.json`
+- Page content: `src/index.njk`, `src/about.njk` and the other pages, plus one Markdown file per project in `src/projects/*.md`
+- Project detail template: `src/_includes/project.njk` (it adds the Recent activity section only when a project has a `repo`)
+- Component: `src/repo-activity.js` (the `<repo-activity>` element and the outside toggle), styled in `src/styles.css`
+
+**Build time vs. in the browser.** When I push, GitHub Actions runs Eleventy, which turns my templates and Markdown files into finished HTML pages in `_site/`. The My Dashboard page already contains the project's description, stack, the Recent activity heading, and a fallback link to the commits on GitHub before any JavaScript runs. When a visitor opens the page, `repo-activity.js` replaces that link with the live widget, calls the GitHub API with `fetch()` (`loadCommits()`, line 279), and builds the commit list. The Show more commits choice is saved in localStorage. The GitHub request is the only part that depends on the network after the page loads.
+
+### 2. Testing and failure recovery
+
+I tested this on the deployed [My Dashboard page](https://jamesvillanueva-dev.github.io/CSE-134-HW6/projects/my-dashboard/).
+
+**When it works.** The Recent activity list showed the 3 latest commits, each with a date and a View commit link. The newest was "feat: added morning brief widget" from Aug 15, 2026. The status said "Showing the 3 most recent commits." Pressing **Show more commits** expanded the list to 10.
+
+**When the request is blocked.** With the page already loaded, I set DevTools → Network to Offline and pressed the widget's **Refresh** button. My first try still showed commits. The Network panel showed why: the request was served from "(disk cache)", because GitHub's response allows the browser to reuse it for 60 seconds.
+
+![DevTools Network panel showing the GitHub request served from the disk cache](docs/offline-cached.png)
+
+*My first try offline: the commits still showed because the browser reused its saved copy.*
+
+To fix that, I added `cache: "no-cache"` to the `fetch()` options (`src/repo-activity.js` line 329, commit `941fe9f`), so every request checks with GitHub. After that, going offline showed "Couldn't load recent commits. Check your connection and press Try again." The button changed to **Try again**, and the last three commits stayed on screen. The nav and the rest of the page kept working.
+
+![Recent activity section showing the error message, the Try again button and the last three commits](docs/offline-error.png)
+
+*Offline after the fix: the error message, the Try again button, and the last commits still on screen.*
+
+**When I unblocked it and retried.** I switched back to No throttling and pressed **Try again**. The commits loaded again, the status went back to "Showing the 3 most recent commits." and the button went back to **Refresh**, all without reloading the page.
+
+![Recent activity section after a successful retry, with three commits and the Refresh button](docs/retry-success.png)
+
+*Back online: Try again loaded the commits without reloading the page.*
+
+**With JavaScript disabled.** Every page, the nav, and the project's description and stack were still readable. The widget showed the fallback link "See recent commits on GitHub" instead, and the Show more commits button stayed hidden.
+
+**Where this is in the code.**
+- `src/repo-activity.js`:
+  - `loadCommits()` sends the request (line 279)
+  - the button gets `aria-disabled` while loading (line 307)
+  - the `response.ok` check (line 337)
+  - the `catch` block (line 381), with specific messages for 403 and 404 (lines 396–398)
+  - the button changes to "Try again" (line 405)
+- `src/_includes/project.njk`:
+  - the toggle starts hidden (line 87)
+  - the fallback link is inside `<repo-activity>` (lines 91–92)
+
+### 3. Technical explanation: B. Fetch and error handling
+
+`fetch()` only rejects, which sends my code to `catch`, when there's no response at all, like being offline or a timeout. A 404 is different. It's still an HTTP response, so the promise resolves, but with `response.ok === false`.
+
+That's why my component checks `response.ok` itself (`src/repo-activity.js` line 337). If it's false, the code throws an error carrying the status, which sends it to the same `catch` block (line 381). For a 404, the visitor sees "GitHub couldn't find this repository. It may have been renamed, moved or made private." (line 398) and the **Try again** button.
+
+**How I verified it.** In DevTools → Elements, I changed the `repo` attribute on `<repo-activity>` to a repo that doesn't exist and pressed **Refresh**. I saw the 404 in the Network panel and that message on the page.
+
+### 4. Changed requirement: A. The API is frequently unavailable
+
+**Design decision.** If GitHub can't be reached, visitors should still see recent commits, clearly labeled as possibly out of date, instead of just an error.
+
+**Technical approach.** In `src/repo-activity.js`, after each successful load, I'd save the commit list and a timestamp to localStorage, for example under the key `hw6-repo-activity-cache`. When a request fails and there's saved data, I'd show it with a status like "Showing saved commits from Dec 11, 3:44 PM. GitHub couldn't be reached." and keep the **Try again** button. The plain error would only show if there's nothing saved. I'd read and write the cache inside `try`/`catch`, like the existing preference code.
+
+**Tradeoff.** The saved list can be stale, and it only helps visitors who loaded the page successfully before. Fetching the commits at build time in an Eleventy data file would help everyone, but it would only update on each deploy.
+
+**How I'd test it.** I'd load the page once online, go offline, reload the widget, and check that the saved list appears with the timestamp label. Then I'd clear localStorage and check that the plain error shows. I'd also test with storage blocked.
+
+### 5. AI code review
+
+<!-- To be added: the screenshot (docs/ai-review.png) and my evaluation. -->
