@@ -185,4 +185,19 @@ That's why my component checks `response.ok` itself (`src/repo-activity.js` line
 
 ### 5. AI code review
 
-<!-- To be added: the screenshot (docs/ai-review.png) and my evaluation. -->
+I asked an AI assistant (Claude, in an incognito chat so it only saw this code) to review `readCommit()` from `src/repo-activity.js` (line 87), using the assignment's prompt.
+
+![The AI's maintainability review of my readCommit() function, part 1: my prompt and its main suggestion](docs/ai-review.png)
+![The AI's review, part 2: benefit, tradeoff and suggested tests](docs/ai-review-2.png)
+![The AI's review, part 3: context that would change its advice](docs/ai-review-3.png)
+
+**What it recommended.** It said the function is already easy to maintain because each rule (message, date, URL) is its own early-return block, so changing one rule can't break the others. Its suggestion was to make rejections explain themselves: move the logic into a `checkCommit()` that returns a reason like `"url-invalid"` or `"date-invalid"`, and keep `readCommit()` as a thin wrapper so the code that calls it doesn't change.
+
+**Checking it against my code.**
+- **Supports it:** my checks really are separate blocks (line 87 onward). The AI asked whether callers silently filter out `null`, and mine does: `.map(readCommit).filter((commit) => commit !== null)` (lines 361–362). So a commit that fails a check just disappears and nothing records why. Visitors only see an error when every commit fails (lines 367–368).
+- **Its test cases are accurate:** they match how my current function behaves. A valid commit passes, all seven broken ones return `null`, and its point that the second `.trim()` removes a Windows `\r` is correct.
+- **Contradicts it:** it called the change "mechanical," and its tests import `readCommit` from `./readCommit.js`. That doesn't work in my project as-is. The function lives inside `repo-activity.js`, which is loaded as a plain script, not a module (`src/_includes/project.njk` line 99), and it registers the custom element as soon as it loads (line 498). My `package.json` also has no test runner.
+
+**My decision: revise.** I'd keep the idea of naming the reason, but use it for developers rather than adding a new contract the rest of the component depends on. `loadCommits()` would log each skipped commit's reason with `console.warn`, so anyone debugging a missing commit can see why in the console, while visitors see exactly what they see now.
+
+**What I'd test first.** Before changing anything, I'd move `readCommit()` into its own small module file and run the AI's `readCommit` tests with Node's built-in test runner (`node --test`) to lock in the current behavior. Then I'd add `checkCommit()` and run the same tests again, plus its reason checks. Finally, I'd load the My Dashboard page to confirm the commit list, the toggle, and the error and retry behavior are unchanged, and that the console shows a warning when a commit is skipped.
