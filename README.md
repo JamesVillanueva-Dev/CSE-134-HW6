@@ -169,6 +169,10 @@ That's why my component checks `response.ok` itself (`src/repo-activity.js` line
 
 **How I verified it.** In DevTools → Elements, I changed the `repo` attribute on `<repo-activity>` to a repo that doesn't exist and pressed **Refresh**. I saw the 404 in the Network panel and that message on the page.
 
+![The widget showing the 404 message after changing the repo attribute to a repo that doesn't exist](docs/not-found.png)
+
+*Changing the repo attribute to a repo that doesn't exist: the 404 message and Try again, with the last commits still on screen.*
+
 ### 4. Changed requirement: A. The API is frequently unavailable
 
 **Design decision.** If GitHub can't be reached, visitors should still see recent commits, clearly labeled as possibly out of date, instead of just an error.
