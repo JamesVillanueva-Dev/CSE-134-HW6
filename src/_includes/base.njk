@@ -1,31 +1,7 @@
-{#- base.njk: the shared page shell. Every page uses it.
-
-    A page picks this layout with "layout: base.njk" in its front matter.
-    Eleventy renders the page's own content first, then inserts it into
-    this file where {{ content }} is, inside <main>.
-
-    Front matter this layout reads:
-      title          text for <title>, the browser tab        (every page)
-      description    text for the meta description            (every page)
-      documentTitle  replaces title in <title> when set       (optional)
-      bodyClass      class on <body>, used by styles.css      (optional)
-      scripts        extra scripts, like ["/form.js"]         (optional)
-
-    documentTitle exists for project entries: their title is just the
-    project name ("WatchTower"), used for headings and links, while the
-    tab shows "WatchTower | James Villanueva". It's computed for every
-    entry in src/projects/projects.11tydata.json.
-
-    Header and footer live in their own files in this folder and are
-    pulled in with include tags, so each is written once for the site.
-
-    Paths start with "/" (root-relative). At build time HtmlBasePlugin
-    (see eleventy.config.js) adds the path prefix when one is given, so
-    the same paths also work under /CSE-134-HW6/ on GitHub Pages.
-
-    This is a Nunjucks comment, so it isn't copied into the HTML. The
-    dash at its start and end also trims the whitespace around it, so the
-    built file starts right at the doctype. -#}
+{#- The shared page shell. Pages set title and description in front matter,
+    and optionally bodyClass and scripts. Project entries also set
+    documentTitle, so the tab reads "WatchTower | James Villanueva" while
+    title stays just the name. -#}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -36,25 +12,16 @@
   <title>{{ documentTitle or title }}</title>
   <link rel="stylesheet" href="/styles.css">
   <link rel="icon" href="/images/headshot.jpg" type="image/jpeg">
-  {#- theme.js has NO defer on purpose: it runs right here, before the
-      body is drawn, and applies a saved dark theme so the page never
-      flashes light first. #}
+  {#- No defer: theme.js applies a saved dark theme before the first paint,
+      so the page never flashes light first. #}
   <script src="/theme.js"></script>
-  {#- Page-specific scripts from front matter. defer downloads them while
-      the page is parsed and runs them after, once every element they
-      look for exists. A page without "scripts" gets none. #}
   {%- for script in scripts %}
   <script src="{{ script }}" defer></script>
   {%- endfor %}
 </head>
-{#- Only pages that set bodyClass get a class attribute. #}
 <body{% if bodyClass %} class="{{ bodyClass }}"{% endif %}>
-  {#- Each include file ends with a newline of its own, so no blank
-      line is needed after these tags. #}
   {% include "header.njk" %}
   <main>
-{#- "| safe" inserts the page's HTML as HTML. Without it, Nunjucks would
-    escape it and show the tags as text. #}
 {{ content | safe }}
   </main>
 

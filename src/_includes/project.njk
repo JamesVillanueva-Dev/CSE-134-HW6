@@ -1,33 +1,10 @@
 ---
 layout: base.njk
 ---
-{#- project.njk: the ONE template for every project detail page.
-
-    Every Markdown file in src/projects/ uses it. The folder's data file,
-    src/projects/projects.11tydata.json, applies these to each entry so a
-    new entry needs no setup of its own:
-      layout: "project.njk"      wrap the entry in this template
-      tags: "projects"           add it to collections.projects, the list
-                                 the Projects index and Home loop over
-      permalink                  "/projects/{{ page.fileSlug }}/": the
-                                 file name picks the URL, so waypoint.md
-                                 is served at /projects/waypoint/
-      eleventyComputed           values built from each entry's own data:
-        documentTitle            "<title> | James Villanueva" for the
-                                 browser tab (base.njk prefers it over
-                                 title), so title stays just the name
-        description              the summary, for the meta description
-
-    This template then has a layout of its own (base.njk, in the front
-    matter above), so the entry is wrapped twice: Markdown → this
-    template → base.njk with the header and footer. ("Layout chaining.")
-
-    Values from the entry's front matter are plain variables here:
-    title, summary, status, stack, repo. "content" is the entry's
-    Markdown body, already turned into HTML. -#}
+{#- The detail page for every entry in src/projects/. projects.11tydata.json
+    gives each entry this layout, the "projects" tag and its URL, and this
+    template is wrapped in base.njk in turn. -#}
 {%- from "project-status.njk" import projectStatus %}
-    {#- An ordinary link, so it works without JavaScript. The arrow is
-        hidden from screen readers, which read just "All projects". #}
     <p><a href="/projects/"><span aria-hidden="true">←</span> All projects</a></p>
 
     <article>
@@ -36,8 +13,8 @@ layout: base.njk
         <p>{{ summary }}</p>
         {{- projectStatus(status, page.fileSlug, title) }}
       </header>
-      {#- The Stack and source-code parts only appear when the entry has
-          that data, so an entry without them doesn't show empty headings. #}
+      {#- Stack and source code only appear when the entry has them, so there
+          are no empty headings. #}
       {%- if stack and stack.length %}
 
       <section aria-labelledby="stack-heading">
@@ -53,26 +30,11 @@ layout: base.njk
 
       <p><a href="{{ repo }}">Source code</a></p>
       {%- endif %}
-
-      {#- The Markdown body. "| safe" because it's HTML we wrote. #}
 {{ content | safe }}
     </article>
-    {#- Recent activity (HW6 Part 3): the <repo-activity> Web Component,
-        which shows the project's latest commits (src/repo-activity.js).
-        It reads GitHub's API, so it only appears when the entry's repo
-        is on GitHub. Entries without a repo (WatchTower, Waypoint) get
-        no section and no script.
-
-        The component wants "owner/name", so it's cut out of the repo
-        address, step by step:
-          repo            https://github.com/JamesVillanueva-Dev/my-dashboard
-          replace(...)    JamesVillanueva-Dev/my-dashboard
-          split("/")      ["JamesVillanueva-Dev", "my-dashboard"]
-          slice(0, 2)     the first two parts, which drops anything after
-                          the name (like "/tree/main" or a trailing "/")
-          join("/")       JamesVillanueva-Dev/my-dashboard
-        split, slice and join are JavaScript's own string and array
-        methods; Nunjucks lets a template call them. #}
+    {#- Recent activity reads GitHub's API, so it only appears for GitHub repos.
+        The component wants "owner/name"; slice(0, 2) drops anything after
+        the name, like "/tree/main" or a trailing "/". #}
     {%- if repo and repo.startsWith("https://github.com/") %}
       {%- set repoPath = repo | replace("https://github.com/", "") %}
       {%- set repoPath = repoPath.split("/").slice(0, 2).join("/") %}
@@ -80,22 +42,16 @@ layout: base.njk
     <section aria-labelledby="activity-heading">
       <h2 id="activity-heading">Recent activity</h2>
       <p>The latest commits from this project's GitHub repository.</p>
-      {#- The control on the page for the component: it adds or removes
-          the component's "expanded" attribute (3 commits or up to 10).
-          It starts hidden, so it never shows without JavaScript, where
-          it couldn't do anything; repo-activity.js reveals it. #}
+      {#- Hidden until repo-activity.js runs, because it does nothing without
+          JavaScript. #}
       <button type="button" id="activity-toggle" aria-pressed="false" hidden>Show more commits</button>
-      {#- The link inside is the fallback. With JavaScript off it's what
-          visitors get: GitHub's own list of the repo's commits. When the
-          script runs, the component replaces it with the live list. #}
+      {#- The link is the no-JavaScript fallback; the component replaces it
+          with the live list. #}
       <repo-activity repo="{{ repoPath }}">
         <p><a href="https://github.com/{{ repoPath }}/commits">See recent commits on GitHub</a></p>
       </repo-activity>
-      {#- The script is loaded here instead of from base.njk's <head>, so
-          only pages that render this section download it. defer works
-          the same in the body: the file runs once the whole page has
-          been parsed. HtmlBasePlugin adds the path prefix to this src
-          like to every other URL. #}
+      {#- Loaded here instead of in <head>, so only pages with this section
+          download it. #}
       <script src="/repo-activity.js" defer></script>
     </section>
     {%- endif %}

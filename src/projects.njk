@@ -1,28 +1,17 @@
 ---
-# Projects index, served at /projects/ and linked from the main nav.
-# The cards aren't written here: they're generated from the Markdown
-# entries in src/projects/, the same entries that build each detail page.
+# The cards are generated from src/projects/*.md, so adding an entry adds a
+# card with no change to this file.
 layout: base.njk
 title: "Projects | James Villanueva"
 description: "Software projects by James Villanueva: full-stack web apps and developer tools."
 bodyClass: "block-cards"
 ---
-{#- collections.projects holds every page tagged "projects", which is
-    every entry in src/projects/ (the folder's data file adds the tag).
-    Each item has:
-      project.url              its detail page, like "/projects/waypoint/"
-      project.data.title       front matter values (title, summary...)
-      project.page.fileSlug    its file name without extension
-
-    Eleventy doesn't promise any particular order for a collection, so
-    sort(attribute="data.order") orders the cards by each entry's
-    "order" number.
-
-    Adding a Markdown file to src/projects/ adds a card here and creates
-    its detail page on the next build, with no change to this file. -#}
+{#- Collections have no guaranteed order, so the cards are sorted by each
+    entry's "order" value. -#}
 {%- from "project-status.njk" import projectStatus %}
     <h1>Projects</h1>
     <p>A few things I've built. Each card gives a short summary and the tools I used.</p>
+    <p><a href="/explore/">Find projects by technology <span aria-hidden="true">→</span></a></p>
 {%- for project in collections.projects | sort(attribute="data.order") %}
 
     <project-card>

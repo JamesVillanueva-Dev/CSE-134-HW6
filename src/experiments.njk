@@ -1,7 +1,5 @@
 ---
-# Experiments page, served at /experiments/. Linked from the footer
-# only, because it's separate from the main portfolio.
-# /fact-panel.js defines the <fact-panel> Web Component.
+# Linked from the footer only, because it's separate from the main portfolio.
 layout: base.njk
 title: "Experiments | James Villanueva"
 description: "Small technical demos by James Villanueva, separate from the main portfolio."
@@ -10,14 +8,11 @@ scripts: ["/fact-panel.js"]
     <h1>Experiments</h1>
     <p>These are small technical demos I built to try out browser features. They're separate from my main portfolio.</p>
 
-    <!-- Fact panel (Homework 5). fact-panel.js builds everything inside
-         <fact-panel> and reveals the hidden button. With JavaScript off,
-         the button stays hidden, the panel stays empty, and the
-         <noscript> message shows instead. -->
+    {#- fact-panel.js builds the panel and reveals the button. Without
+        JavaScript, the <noscript> message shows instead. #}
     <section>
       <p>The fact panel below is a Web Component, a custom <code>&lt;fact-panel&gt;</code> element. It fetches live data from the Useless Facts API without reloading the page. The Compact view button hides the source line and saves your choice in localStorage, so it stays on after a reload. The panel's colors follow the site's light/dark theme.</p>
       <button type="button" id="compact-toggle" aria-pressed="false" hidden>Compact view</button>
       <fact-panel></fact-panel>
-      <!-- <noscript> content is only shown when JavaScript is off. -->
       <noscript><p>Enable JavaScript to load live data for this widget.</p></noscript>
     </section>

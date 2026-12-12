@@ -1,0 +1,45 @@
+---
+# Linked from the Projects page, not the main nav.
+layout: base.njk
+title: "Project explorer | James Villanueva"
+description: "Find James Villanueva's projects that use a given technology."
+bodyClass: "block-cards explore-page"
+scripts: ["/explore.js"]
+---
+{#- explore.js switches between the form and the results with the hidden
+    attribute. The form starts hidden, so visitors without JavaScript only see
+    the <noscript> message. #}
+    <h1>Project explorer</h1>
+    <p>Type a technology to see which of my projects use it.</p>
+
+    <noscript>
+      <p>The explorer needs JavaScript. You can still browse every project on the <a href="/projects/">Projects page</a>.</p>
+    </noscript>
+
+    {#- The suggestions are every project's technologies, collected at build
+        time by the allTechNames filter in eleventy.config.js. #}
+    <form id="explore-form" class="explore-form" hidden>
+      <div class="field">
+        <label for="topic">Technology, for example React</label>
+        <input type="text" id="topic" name="topic" list="technology-options" required>
+        <datalist id="technology-options">
+          {%- for name in collections.projects | allTechNames %}
+          <option value="{{ name }}"></option>
+          {%- endfor %}
+        </datalist>
+      </div>
+      <button type="submit">Show projects</button>
+    </form>
+
+    {#- Shared by both views, so it sits between them. #}
+    <p id="explore-status" role="status"></p>
+
+    {#- tabindex="-1" lets explore.js move focus to the heading without adding
+        it to the Tab order. "Change technology" has a real href, so it also
+        works as a plain link. #}
+    <section id="results-view" aria-labelledby="results-heading" hidden>
+      <h2 id="results-heading" tabindex="-1">Projects</h2>
+      <ul id="results-list" class="explore-results"></ul>
+      <p id="no-results" hidden></p>
+      <p><a href="/explore/" id="change-topic">Change technology</a></p>
+    </section>

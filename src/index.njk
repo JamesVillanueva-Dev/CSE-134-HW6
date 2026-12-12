@@ -1,18 +1,9 @@
 ---
-# Home page, served at "/".
-#
-# Front matter (between the --- lines) is YAML. The base layout reads
-# title, description, bodyClass and scripts from it; the comment at the
-# top of src/_includes/base.njk explains each one.
-#
-# No page sets a permalink. By default Eleventy writes src/about.njk to
-# _site/about/index.html, served at /about/, and src/index.njk to
-# _site/index.html, served at "/".
 layout: base.njk
 title: "James Villanueva | Software Engineer"
 description: "Portfolio of James Villanueva, computer science student at UC San Diego building full-stack web apps."
 # "block-cards" gives the project cards their shared look (also used on
-# /projects/); "home-page" scopes this page's own layout in styles.css.
+# /projects/); "home-page" scopes this page's layout in styles.css.
 bodyClass: "block-cards home-page"
 ---
     <section aria-labelledby="intro-heading">
@@ -30,13 +21,8 @@ bodyClass: "block-cards home-page"
 
     <section aria-labelledby="featured-heading">
       <h2 id="featured-heading">Featured projects</h2>
-      {#- Generated from the same entries as the Projects page (see the
-          comment in src/projects.njk): every entry with featured: true
-          in its front matter, in "order" order. Each title links to the
-          entry's detail page.
-          The div is only for layout: styles.css (.card-grid) places the
-          cards in a responsive grid, one column on phones and up to
-          three on wide screens. #}
+      {#- Every entry with featured: true, from the same Markdown files as the
+          Projects page. #}
       <div class="card-grid">
         {%- for project in collections.projects | sort(attribute="data.order") %}
         {%- if project.data.featured %}

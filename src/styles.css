@@ -1,51 +1,41 @@
-/* styles.css: the one stylesheet for every page of the portfolio.
+/* The one stylesheet for every page. The look is "paper and ink": cream
+   backgrounds, near-black text, one blue accent, monospace headings, square
+   corners and hard offset shadows (no blur). */
 
-   The look is "paper and ink": cream backgrounds, warm near-black text,
-   one deep blue accent, monospace headings and labels, square corners,
-   thin divider lines, and hard offset shadows (a shadow with no blur,
-   shifted down and to the right, like a block printed on paper). */
-
-*,
-*::before,
-*::after {
+* {
   box-sizing: border-box;
-  margin: 0; padding: 0;
+  margin: 0;
+  padding: 0;
 }
 
-/* Light theme (the default). Every color on the site comes from these
-   variables, so the dark theme below only has to redefine them. */
+/* Every color comes from these variables, so the dark theme only has to
+   redefine them. */
 :root {
-  color-scheme: light; /* native controls (scrollbars, progress) match */
-  --color-text: #2a2521; /* warm near-black "ink" */
-  --color-muted: #5c544b; /* secondary text: hints, footer */
-  --color-bg: #f4efe6; /* cream "paper" page background */
-  --color-surface: #fffdf8; /* header, cards, articles, form fields */
-  --color-rule: #cfc5b3; /* thin divider lines (decoration only) */
-  --color-accent: #23408e; /* deep blue: filled buttons, current page */
-  --color-on-accent: #fffdf8; /* text on top of --color-accent */
-  --color-shadow: #c8d3f0; /* soft blue for the hard offset shadows */
+  color-scheme: light; /* native controls like scrollbars match the theme */
+  --color-text: #2a2521;
+  --color-muted: #5c544b;
+  --color-bg: #f4efe6;
+  --color-surface: #fffdf8;
+  --color-rule: #cfc5b3;
+  --color-accent: #23408e;
+  --color-on-accent: #fffdf8;
+  --color-shadow: #c8d3f0;
   --font-main: "Helvetica Neue", Arial, sans-serif;
-  /* Headings, nav and small labels. These monospace fonts come with
-     the operating system, so nothing has to be downloaded. The browser
-     uses the first one in the list that the computer has. */
+  /* System monospace fonts, so nothing has to be downloaded. */
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  --max-width: calc(70ch + 2 * var(--space)); /* ~70 characters per line plus main's padding */
-  /* Spacing scale. Each step is clearly bigger than the one before, so
-     spacing can show what belongs together: small steps inside a group
-     (a heading and its text), big steps between groups (sections). New
-     rules should pick one of these instead of a one-off value, so
-     spacing stays consistent and can be changed in one place. */
-  --space-1: 0.25rem; /* 4px */
-  --space-2: 0.5rem; /* 8px */
-  --space-3: 1rem; /* 16px: a heading to its content */
-  --space-4: 1.5rem; /* 24px: page and card padding, between cards */
-  --space-5: 2.5rem; /* 40px: between side-by-side columns */
-  --space-6: 4rem; /* 64px: between the home page's sections */
-  --space: var(--space-4); /* the original name, used all over this file */
+  --max-width: calc(70ch + 2 * var(--space)); /* ~70 characters per line */
+  /* Spacing scale: small steps inside a group, big steps between groups. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --space-6: 4rem;
+  --space: var(--space-4); /* the original name, still used throughout */
   --color-link: #23408e;
   --color-link-hover: #162a5e;
-  /* Focus ring: at least 3:1 against --color-bg and --color-surface,
-     and a different hue from the blue accent so it stands out. */
+  /* At least 3:1 against both backgrounds, and a different hue from the
+     accent so it stands out. */
   --color-focus: #b45309;
   --color-chip-bg: #e6ebf8;
   --color-error: #b42318;
@@ -54,9 +44,8 @@
   --color-warning: #7a4100;
 }
 
-/* Dark theme, turned on by theme.js setting data-theme="dark" on <html>.
-   Same idea flipped: deep navy "paper" with cream "ink". All pairs meet
-   WCAG AA (4.5:1 text, 3:1 focus rings and borders). */
+/* Set by theme.js. Every pair meets WCAG AA (4.5:1 for text, 3:1 for focus
+   rings and borders). */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --color-text: #ece6d8;
@@ -64,7 +53,7 @@
   --color-bg: #12161f;
   --color-surface: #1b2130;
   --color-rule: #3b4458;
-  --color-accent: #a9bdf5; /* light periwinkle, so it shows on navy */
+  --color-accent: #a9bdf5;
   --color-on-accent: #12161f;
   --color-shadow: #2c3b62;
   --color-link: #a9bdf5;
@@ -77,121 +66,12 @@
   --color-warning: #e3b341;
 }
 
-/* Cross-fade between pages when following a link. Only for people who
-   haven't asked for reduced motion; unsupported browsers ignore it. */
+/* Cross-fade between pages, only for visitors who haven't asked for reduced
+   motion. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
   }
-}
-
-/* Site header: a light strip in the surface color with a thin line
-   underneath. Sticky keeps it at the top while the page scrolls. */
-body > header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
-  padding: 0.75rem var(--space);
-  background-color: var(--color-surface);
-  border-bottom: 1px solid var(--color-rule);
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-
-/* Descendant combinator (space): matches any a inside the header, at
-   any depth. Header links are ink-colored with no underline. */
-body > header a {
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-/* Hover turns header links blue and underlines them, so the change
-   doesn't rely on color alone. */
-body > header a:hover {
-  color: var(--color-accent);
-  text-decoration: underline;
-}
-
-/* Theme toggle: outlined, square, in the monospace font.
-   aria-pressed="true" (dark theme on) fills it in, so the state shows
-   without relying on color. */
-#theme-toggle {
-  color: var(--color-text);
-  background-color: transparent;
-  border: 1px solid var(--color-text);
-  border-radius: 0;
-  cursor: pointer;
-  font: inherit;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  line-height: 1.2;
-  padding: 0.35rem 0.75rem;
-}
-
-/* Hover changes the border and underlines the text but not the text
-   color, so it stays readable in the pressed (filled) state too. */
-#theme-toggle:hover {
-  border-color: var(--color-accent);
-  text-decoration: underline;
-}
-
-#theme-toggle[aria-pressed="true"] {
-  color: var(--color-surface);
-  background-color: var(--color-text);
-}
-
-/* The nav is always the header's last item. margin-left: auto pushes it to the right edge, so on wide screens the theme button stays next to the site name instead of floating in the middle. */
-body > header nav { margin-left: auto; }
-
-/* Below this width the nav always gets its own line, so every page's header wraps at the same point. */
-@media (max-width: 85rem) {
-  body > header nav { flex-basis: 100%; margin-left: 0; }
-}
-
-/* Child combinator (>): matches a p only when it is a direct child of header.
-   Styles the site name. */
-body > header > p {
-  font-family: var(--font-mono);
-  font-size: 1.125rem;
-  font-weight: bold;
-  letter-spacing: -0.01em;
-}
-main {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: var(--space);
-}
-
-
-nav > ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.5rem; /* row gap, then column gap */
-  list-style: none;
-}
-
-/* Nav links in the monospace font. The 2px transparent bottom border
-   saves room for the current-page bar below, so marking a link as
-   current doesn't make it taller or shift anything. */
-nav a {
-  display: inline-block;
-  padding: 0.35em 0.75em;  /* em: scales with the link's font size */
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  border-bottom: 2px solid transparent;
-}
-
-/* The link to the page you're on, or to the section it's in (Projects
-   on a project detail page). header.njk sets aria-current="page" on it.
-   It's marked three ways (blue text, tinted background, bar underneath), so
-   it doesn't rely on color alone. */
-nav a[aria-current] {
-  color: var(--color-accent);
-  background-color: var(--color-chip-bg);
-  border-bottom-color: var(--color-accent);
 }
 
 body {
@@ -199,11 +79,8 @@ body {
   color: var(--color-text);
   background-color: var(--color-bg);
   line-height: 1.6;
-  margin: 0;
 }
 
-/* Headings: monospace, bold, slightly tight letter spacing, and
-   left-aligned like the rest of the text. */
 h1,
 h2,
 h3 {
@@ -212,9 +89,7 @@ h3 {
   letter-spacing: -0.02em;
 }
 
-/* clamp(min, preferred, max): 8vw (8% of the window width) but never
-   smaller than 1.75rem or bigger than 2.5rem. On a 320px phone that
-   keeps "James Villanueva" on one line without overflowing. */
+/* 8vw keeps "James Villanueva" on one line on a 320px phone. */
 h1 {
   font-size: clamp(1.75rem, 8vw, 2.5rem);
   margin-bottom: var(--space);
@@ -231,55 +106,68 @@ h3 {
   margin-bottom: 0.5rem;
 }
 
-/* Links: blue, with the underline moved a little below the text. */
+p,
+ul {
+  margin-bottom: 1rem;
+}
+
+ul {
+  padding-left: 1.5rem;
+}
+
 a {
   color: var(--color-link);
   text-underline-offset: 0.2em;
 }
 
-/* Keep wide media (e.g. the 400px headshot) inside narrow screens */
-img,
-video,
-audio,
-canvas {
+/* A thicker underline as well as a new color, so hover doesn't rely on
+   color alone. */
+a:hover {
+  color: var(--color-link-hover);
+  text-decoration-thickness: 2px;
+}
+
+/* The offset leaves a gap, so the ring stays visible next to filled buttons
+   and borders. */
+a:focus,
+input:focus,
+button:focus,
+textarea:focus {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+img {
   max-width: 100%;
   height: auto;
 }
 
-/* Hover makes the underline thicker as well as changing the color, so
-   it doesn't rely on color alone. */
-a:hover {
-    color: var(--color-link-hover);
-    text-decoration-thickness: 2px;
-}
-
-/* Focus ring for everything you can Tab to. The 2px offset leaves a
-   gap, so the ring stays visible next to filled buttons and borders. */
-a:focus, input:focus, button:focus, textarea:focus{
-    outline: 3px solid var(--color-focus);
-    outline-offset: 2px;
-}
-
-/* Text you highlight with the mouse: blue background, light text. */
 ::selection {
   color: var(--color-on-accent);
   background-color: var(--color-accent);
 }
 
-  /* Attribute selector ([attr="value"]): matches the section whose aria-labelledby
-     equals "skills-heading". Places the two skill groups side by side. */
-section[aria-labelledby="skills-heading"] {
-    justify-content: flex-start;
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 3rem;
+label {
+  display: block;
 }
-p,
-ul {
-  margin-bottom: 1rem;
+
+button {
+  font: inherit;
 }
-#skills-heading {
-  width: 100%;
+
+/* Site header. Sticky keeps it at the top while the page scrolls. */
+body > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.75rem var(--space);
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-rule);
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
 
 body > header p,
@@ -288,18 +176,95 @@ body > header ul {
   padding: 0;
 }
 
-ul {
-  padding-left: 1.5rem;
+body > header > p {
+  font-family: var(--font-mono);
+  font-size: 1.125rem;
+  font-weight: bold;
+  letter-spacing: -0.01em;
 }
 
-/* Footer: small monospace text in the muted color, under a thin line. */
-footer ul {
+body > header a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+body > header a:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+#theme-toggle {
+  color: var(--color-text);
+  background-color: transparent;
+  border: 1px solid var(--color-text);
+  border-radius: 0;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  padding: 0.35rem 0.75rem;
+}
+
+/* The text color stays the same on hover, so it's still readable when the
+   button is pressed (filled). */
+#theme-toggle:hover {
+  border-color: var(--color-accent);
+  text-decoration: underline;
+}
+
+/* On/off toggles fill in when pressed, so the state shows by shape and not
+   just color. */
+#theme-toggle[aria-pressed="true"],
+#compact-toggle[aria-pressed="true"],
+#activity-toggle[aria-pressed="true"] {
+  color: var(--color-surface);
+  background-color: var(--color-text);
+}
+
+/* margin-left: auto pushes the nav right, so on wide screens the theme
+   button stays next to the site name. */
+body > header nav {
+  margin-left: auto;
+}
+
+/* Below this width the nav always gets its own line, so every page's header
+   wraps at the same point. */
+@media (max-width: 85rem) {
+  body > header nav {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}
+
+nav > ul {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.5rem;
+  gap: 0.25rem 0.5rem;
   list-style: none;
-  padding: 0;
+}
+
+/* The transparent border reserves room for the current-page bar, so marking
+   a link as current doesn't shift anything. */
+nav a {
+  display: inline-block;
+  padding: 0.35em 0.75em;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  border-bottom: 2px solid transparent;
+}
+
+/* header.njk sets aria-current on the link for this page or its section.
+   It's marked three ways, so it doesn't rely on color alone. */
+nav a[aria-current] {
+  color: var(--color-accent);
+  background-color: var(--color-chip-bg);
+  border-bottom-color: var(--color-accent);
+}
+
+main {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: var(--space);
 }
 
 footer {
@@ -309,6 +274,15 @@ footer {
   color: var(--color-muted);
   font-family: var(--font-mono);
   font-size: 0.875rem;
+}
+
+footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+  list-style: none;
+  padding: 0;
 }
 
 @media (max-width: 600px) {
@@ -324,23 +298,29 @@ footer {
   }
 }
 
-/* Home page (src/index.njk, which sets bodyClass "home-page"). */
+/* Experience page: the two skill groups side by side. */
+section[aria-labelledby="skills-heading"] {
+  justify-content: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 3rem;
+}
 
-/* Home is wider than the other pages: 60rem of content instead of ~70
-   characters. That gives the hero room for the name on one line next
-   to the photo, and lets the featured cards sit three across. Text
-   lines don't get longer: paragraphs keep a 70ch limit (below). The
-   bottom padding leaves a clear gap before the footer. */
+#skills-heading {
+  width: 100%;
+}
+
+/* Home page. Wider than the other pages so the hero fits the name next to
+   the photo and the featured cards sit three across; paragraphs keep a 70ch
+   limit (below). */
 .home-page main {
   max-width: calc(60rem + 2 * var(--space));
   padding-bottom: var(--space-5);
 }
 
-/* Big space BETWEEN sections, small space INSIDE them, so each section
-   reads as one group. The gap comes only from the section's top
-   margin, so headings drop their own top margin and the last thing in
-   each section drops its bottom margin (otherwise they'd add up and the
-   gaps would be uneven). */
+/* Space comes only from each section's top margin, so headings drop their
+   top margin and the last item drops its bottom margin; otherwise the gaps
+   would add up unevenly. */
 .home-page main > section + section {
   margin-top: var(--space-6);
 }
@@ -357,19 +337,13 @@ footer {
   max-width: 70ch;
 }
 
-/* Hero (the intro section). On narrow screens it's one column in HTML
-   order: name, photo, text, links, with --space-4 between each. */
-
-/* <picture> is inline by default, so it's made a block to give it a
-   width and a margin. The photo inside fills it, up to 18rem. */
+/* <picture> is inline by default, so it becomes a block to take a width. */
 section[aria-labelledby="intro-heading"] picture {
   display: block;
   max-width: 18rem;
   margin-bottom: var(--space-4);
 }
 
-/* The photo gets a frame: surface-colored padding, a thin border and a
-   hard offset shadow. */
 section[aria-labelledby="intro-heading"] img {
   display: block;
   width: 100%;
@@ -383,8 +357,6 @@ section[aria-labelledby="intro-heading"] > p {
   margin-bottom: var(--space-4);
 }
 
-/* The two links under the intro sit in one row, wrapping if needed
-   (row gap, then column gap). */
 section[aria-labelledby="intro-heading"] > div {
   display: flex;
   flex-wrap: wrap;
@@ -392,8 +364,8 @@ section[aria-labelledby="intro-heading"] > div {
   gap: var(--space-3) var(--space-4);
 }
 
-/* The first link ("View my resume") looks like a filled button. It's
-   still a link, because it opens a page instead of running an action. */
+/* "View my resume" looks like a button but stays a link, because it opens a
+   page instead of running an action. */
 section[aria-labelledby="intro-heading"] > div > a:first-child {
   padding: 0.6rem 1.1rem;
   color: var(--color-on-accent);
@@ -402,30 +374,22 @@ section[aria-labelledby="intro-heading"] > div > a:first-child {
   text-decoration: none;
 }
 
-/* Hover underlines it, like the other buttons. */
 section[aria-labelledby="intro-heading"] > div > a:first-child:hover {
   text-decoration: underline;
 }
 
-/* On wide screens: text on the left, photo on the right. The HTML order
-   is h1, picture, p, div, so each piece is placed by column and row.
-   On narrow screens none of this applies, and it's one column in HTML
-   order. */
+/* Wide screens: text on the left, photo on the right. Narrow screens keep
+   one column in HTML order. */
 @media (min-width: 48rem) {
   section[aria-labelledby="intro-heading"] {
     display: grid;
-    /* The text gets 3 parts of the width and the photo 2, so the name
-       fits on one line. minmax(0, ...) lets a column shrink below its
-       content's width instead of pushing past the page edge. */
+    /* minmax(0, ...) lets a column shrink below its content instead of
+       pushing past the page edge. */
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    /* Name, text and links, then a flexible row that takes up the
-       photo's extra height. Without it the photo (taller than the text)
-       would stretch the three text rows apart. Same idea as the About
-       page's story grid. */
+    /* The last row absorbs the photo's extra height, so the text rows
+       aren't stretched apart. */
     grid-template-rows: auto auto auto 1fr;
     column-gap: var(--space-5);
-    /* Everything starts at the top of its area, so the photo's top
-       lines up with the top of the name. */
     align-items: start;
   }
 
@@ -434,10 +398,6 @@ section[aria-labelledby="intro-heading"] > div > a:first-child:hover {
     grid-row: 1;
   }
 
-  /* The picture spans every row of the right column (1 / -1 means from
-     the first line to the last). It sits at the column's right edge, in
-     line with the right edge of the cards below. No bottom margin here:
-     the grid does the spacing. */
   section[aria-labelledby="intro-heading"] picture {
     grid-column: 2;
     grid-row: 1 / -1;
@@ -457,31 +417,34 @@ section[aria-labelledby="intro-heading"] > div > a:first-child:hover {
   }
 }
 
-/* Cards: surface color, thin ink border, square corners and a hard
-   offset shadow (x offset, y offset, 0 blur, color). */
-project-card {
-  display: flex;
-  flex-direction: column;
+/* Project cards and articles share the card look. */
+project-card,
+article {
   background-color: var(--color-surface);
   border: 1px solid var(--color-text);
   box-shadow: 6px 6px 0 var(--color-shadow);
   padding: var(--space);
 }
+
+project-card {
+  display: block;
+}
+
+article {
+  margin-bottom: 1.5rem;
+}
+
 project-card a {
-  margin-top: auto;
   font-weight: bold;
 }
 
-/* The first thing in a card (usually its heading) gets no top margin;
-   the card's padding is enough space. */
+/* The card's padding is enough space, so the first and last items drop
+   their outer margins. */
 project-card > :first-child,
 article > :first-child {
   margin-top: 0;
 }
 
-/* The same at the bottom: the last thing (usually a paragraph) drops
-   its bottom margin. Otherwise that margin adds to the padding, and the
-   space under the text is bigger than the space above it. */
 project-card > :last-child,
 article > :last-child {
   margin-bottom: 0;
@@ -493,8 +456,6 @@ article > :last-child {
   margin-block: 0.5rem 1rem;
 }
 
-/* "In development" tag: a small square label in the monospace font,
-   blue text on a light blue background with a blue border. */
 .project-progress label {
   width: fit-content;
   padding: 0.15rem 0.6rem;
@@ -512,91 +473,43 @@ article > :last-child {
   accent-color: var(--color-accent);
 }
 
-label {
-  display: block;
-}
-
-button {
-  font: inherit;
-  padding: 0.5em 1em;
-}
-
-/* Articles (research, about, the case study) use the same card look. */
-article {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-text);
-  box-shadow: 6px 6px 0 var(--color-shadow);
-  padding: var(--space);
-  margin-bottom: 1.5rem;
-}
-
-/* Home and Projects: the cards stack, with room between them for the
-   shadow. Padding comes from the project-card rule above (var(--space),
-   the same as articles), so cards and articles match. */
+/* Home and Projects: stacked cards, with room between them for the shadow. */
 .block-cards project-card {
-  display: block;
   margin-block: var(--space-4);
 }
 
-/* Featured projects on Home: a responsive grid instead of a stack.
-   - auto-fit makes as many columns as fit, each at least 18rem wide,
-     and 1fr shares out the leftover width, so the cards fill the row.
-     Home's 60rem fits three; a phone gets one.
-   - min(18rem, 100%) lets a column shrink on screens narrower than
-     18rem, where a fixed 18rem column would stick out past the edge.
-   - Grid items stretch to the tallest item in their row by default, so
-     the cards in a row are the same height.
-   - The gap leaves room for each card's 6px offset shadow. */
+/* Featured projects on Home. min(18rem, 100%) lets a column shrink on
+   screens narrower than 18rem instead of sticking out past the edge. */
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
   gap: var(--space-4);
 }
 
-/* The grid's gap spaces the cards, so they drop the stacked cards'
-   margin. Same specificity as ".block-cards project-card" but later in
-   the file, so it wins. */
+/* The grid's gap spaces these cards. Same specificity as
+   ".block-cards project-card", so it has to come after it. */
 .card-grid > project-card {
   margin: 0;
 }
 
-/* "See all projects" under the grid. */
 .card-grid + p {
   margin-top: var(--space-4);
 }
 
-/* Fact panel (src/experiments.njk + fact-panel.js). Built without Shadow DOM,
-   so these normal rules reach the elements the script creates. */
-
-/* Page side: the portfolio sets the panel's custom properties.
-   The component rules below only read these --fact-panel-* names, never
-   the site's --color-* names, so this rule is the one place that
-   connects the panel to the site's colors.
-   The dark theme works automatically: these point at site variables
-   that the site already redefines under :root[data-theme="dark"].
-   When theme.js switches the theme, the browser recalculates var() and
-   the panel's colors switch too.
-   Custom properties are inherited, so every element inside <fact-panel>
-   can read them, but elements outside it (like #compact-toggle) can't. */
+/* Fact panel (Experiments page). There's no Shadow DOM, so these rules reach
+   the elements fact-panel.js creates. This rule is the only place that links
+   the panel to the site's colors; the rules below read only --fact-panel-*,
+   with light fallbacks in case those aren't set. */
 fact-panel {
   --fact-panel-background: var(--color-surface);
   --fact-panel-text: var(--color-text);
   --fact-panel-border: var(--color-text);
-  --fact-panel-accent: var(--color-accent); /* the button's fill */
-  --fact-panel-shadow: var(--color-shadow); /* the box's offset shadow */
+  --fact-panel-accent: var(--color-accent);
+  --fact-panel-shadow: var(--color-shadow);
 }
 
-/* Component side: from here on, every color for the panel and the
-   elements inside it comes from a --fact-panel-* property. The second
-   value in var(name, fallback) is used if that property isn't set, for
-   example if the panel were used on a page without the rule above.
-   The fallbacks are light colors (#1f2328 text and border on #ffffff,
-   a #23408e button), so the panel is still readable. */
-
-/* :defined only matches once fact-panel.js has registered the tag with
-   customElements.define(). With JavaScript off the element stays empty,
-   so it gets no border or padding and no empty box appears. Custom tags
-   are display: inline by default, so this also makes it a block. */
+/* :defined only matches once the script has registered the element, so
+   without JavaScript no empty box appears. */
 fact-panel:defined {
   display: block;
   margin-block: 1rem 1.5rem;
@@ -605,14 +518,11 @@ fact-panel:defined {
   background-color: var(--fact-panel-background, #ffffff);
   border: 1px solid var(--fact-panel-border, #1f2328);
   box-shadow: 6px 6px 0 var(--fact-panel-shadow, #c8d3f0);
-  overflow-wrap: anywhere; /* long words or URLs (Part 2) wrap at 320px */
+  overflow-wrap: anywhere;
 }
 
-/* The global h2 rule adds space on top; inside the box the padding is
-   enough. */
 fact-panel h2 {
   margin-top: 0;
-  margin-bottom: 0.5rem;
 }
 
 fact-panel .fact-text {
@@ -620,28 +530,19 @@ fact-panel .fact-text {
   margin-bottom: 0.25rem;
 }
 
-/* No display value here, so the hidden property that compact view sets
-   in fact-panel.js still hides this line. */
+/* No display value, so the hidden property set by compact view still works. */
 fact-panel .fact-source {
   font-size: 0.875rem;
   margin-bottom: 0;
 }
 
-/* Status line ("Loading a new fact…" and so on). It's the last child,
-   so no bottom margin inside the box. */
 fact-panel [role="status"] {
   margin: 0.5rem 0 0;
   font-size: 0.875rem;
 }
 
-/* The two buttons have separate rules, because they get their colors
-   from different places. */
-
-/* "Get a new fact" is INSIDE <fact-panel>, so it reads the panel's
-   custom properties. It's the panel's main action, so it's filled with
-   the accent color, with the panel's background color as its text.
-   The space above it lives on the button, not on the source line, so
-   it stays the same when compact view hides the source. */
+/* The space above the button lives here, not on the source line, so it
+   stays the same when compact view hides the source. */
 fact-panel button {
   margin-top: 0.75rem;
   color: var(--fact-panel-background, #ffffff);
@@ -652,12 +553,11 @@ fact-panel button {
   cursor: pointer;
 }
 
-/* "Compact view" is OUTSIDE <fact-panel> (it's the panel's sibling in
-   src/experiments.njk), so the --fact-panel-* properties don't reach it. It
-   uses the site's variables directly instead. It's an on/off toggle, so
-   it's outlined until it's pressed (see below). No display value, so its
-   hidden attribute keeps working. */
-#compact-toggle {
+/* "Compact view" and "Show more commits" sit outside their components, so
+   the components' custom properties don't reach them and they use the
+   site's colors. No display value, so their hidden attribute still works. */
+#compact-toggle,
+#activity-toggle {
   color: var(--color-text);
   background-color: var(--color-surface);
   border: 1px solid var(--color-text);
@@ -666,23 +566,18 @@ fact-panel button {
   cursor: pointer;
 }
 
-/* Hover underlines the text but keeps the colors, so it doesn't look
-   like the pressed state below. */
+/* Hover only underlines, so it doesn't look like the pressed state. */
 #compact-toggle:hover,
-fact-panel button:hover {
+#activity-toggle:hover,
+fact-panel button:hover,
+repo-activity button:hover {
   text-decoration: underline;
 }
 
-/* While a fact is loading, fact-panel.js sets aria-disabled="true" on
-   the button. It looks unavailable two ways: it loses its fill and gets
-   a dashed border (a change of shape), and its text gets dimmer. No
-   opacity, because that would fade the focus ring too. color-mix()
-   blends 65% of the panel's text color with 35% of its background
-   color; that still has at least 4.5:1 contrast in both themes. Each
-   var() has the same fallback as above, so this still works if the
-   properties aren't set. Same specificity as the hover rule above, but
-   later, so it wins and hovering doesn't underline. cursor: progress
-   shows a busy pointer. */
+/* Busy while loading (aria-disabled): no fill, a dashed border and dimmer
+   text, so the state shows by shape too. No opacity, which would also fade
+   the focus ring. The 65% mix still has 4.5:1 contrast in both themes. Comes
+   after the hover rule, so hovering doesn't underline. */
 fact-panel button[aria-disabled="true"] {
   color: color-mix(
     in srgb,
@@ -696,31 +591,7 @@ fact-panel button[aria-disabled="true"] {
   text-decoration: none;
 }
 
-/* aria-pressed="true" (compact view on) fills the button in, so the
-   state shows by shape, not just color. Same idea as #theme-toggle. */
-#compact-toggle[aria-pressed="true"] {
-  color: var(--color-surface);
-  background-color: var(--color-text);
-}
-
-/* Focus ring for both buttons. It uses the site's --color-focus (not a
-   panel property), because the ring is drawn outside the button, over
-   the page as well as the panel. --color-focus is at least 3:1 against
-   both --color-bg and --color-surface in both themes. The 2px offset
-   leaves a gap so the ring stays visible next to the button's border
-   and the filled state. */
-#compact-toggle:focus,
-fact-panel button:focus {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-/* No-JavaScript fallback (src/experiments.njk). The <noscript> sits right
-   after <fact-panel>, so the + (next sibling) combinator finds it. Its
-   content only shows when JavaScript is off, so this rule never applies
-   otherwise. It's boxed like the panel so the message sits where the
-   widget would be. Site variables, not --fact-panel-* ones, because the
-   message is outside <fact-panel>. */
+/* The no-JavaScript message sits where the panel would be, in the same box. */
 fact-panel + noscript p {
   margin-block: 1rem;
   padding: 1.25rem;
@@ -730,38 +601,23 @@ fact-panel + noscript p {
   box-shadow: 6px 6px 0 var(--color-shadow);
 }
 
-/* Recent activity (src/_includes/project.njk + repo-activity.js), on
-   project pages with a GitHub repo. Same setup as the fact panel above:
-   built without Shadow DOM, so these normal rules reach the elements the
-   script creates. */
-
-/* Page side: the one place that connects the component to the site's
-   colors. The rules after this one only read --repo-activity-* names.
-   Like the fact panel's, these point at site variables, so the dark
-   theme works automatically: theme.js switches the site variables, and
-   these follow. */
+/* Recent activity (project pages with a GitHub repo). Same setup as the fact
+   panel: this rule links the component to the site's colors, and the rules
+   below read only --repo-activity-*. */
 repo-activity {
   --repo-activity-background: var(--color-surface);
   --repo-activity-text: var(--color-text);
-  --repo-activity-muted: var(--color-muted); /* the commit dates */
+  --repo-activity-muted: var(--color-muted);
   --repo-activity-border: var(--color-text);
-  --repo-activity-accent: var(--color-accent); /* the Refresh button's fill */
-  --repo-activity-link: var(--color-link); /* "View commit", fallback link */
+  --repo-activity-accent: var(--color-accent);
+  --repo-activity-link: var(--color-link);
   --repo-activity-link-hover: var(--color-link-hover);
-  --repo-activity-shadow: var(--color-shadow); /* the box's offset shadow */
+  --repo-activity-shadow: var(--color-shadow);
 }
 
-/* Component side: every color below comes from a --repo-activity-*
-   property. The fallback in var(name, fallback) is used if a property
-   isn't set (for example on a page without the rule above). The
-   fallbacks are light colors (#1f2328 text and border on #ffffff, a
-   #23408e accent, #57606a dates), so the box is still readable.
-
-   Unlike the fact panel, the box isn't limited to :defined. Without
-   JavaScript this element isn't empty: it holds the fallback link, which
-   gets the same box. When the script runs, the live list appears in the
-   same box, so nothing jumps around. Custom tags are display: inline by
-   default, so this also makes it a block. */
+/* Not limited to :defined like the fact panel: without JavaScript the
+   element holds the fallback link, which gets the same box, so nothing
+   jumps when the live list replaces it. */
 repo-activity {
   display: block;
   margin-block: 1rem 1.5rem;
@@ -770,11 +626,9 @@ repo-activity {
   background-color: var(--repo-activity-background, #ffffff);
   border: 1px solid var(--repo-activity-border, #1f2328);
   box-shadow: 6px 6px 0 var(--repo-activity-shadow, #c8d3f0);
-  overflow-wrap: anywhere; /* long commit messages wrap at 320px */
+  overflow-wrap: anywhere;
 }
 
-/* With JavaScript off the element never becomes :defined, so this only
-   matches the fallback paragraph. The box's padding is space enough. */
 repo-activity:not(:defined) p {
   margin: 0;
 }
@@ -783,24 +637,20 @@ repo-activity a {
   color: var(--repo-activity-link, #23408e);
 }
 
-/* The global a:hover rule would switch to the site's hover color; this
-   keeps hover inside the component's own properties. */
 repo-activity a:hover {
   color: var(--repo-activity-link-hover, #162a5e);
 }
 
-/* The list of commits. The reset at the top of this file removes list
-   padding, so this puts room for the numbers (1 = newest) back. The
-   space under the list lives here, not on the button, so there's no gap
-   at the top of the box while the first request loads (the list is
-   hidden then). */
+/* The space under the list lives here, not on the button, so there's no gap
+   at the top of the box while the first request loads (the list is hidden
+   then). */
 repo-activity ol {
   padding-left: 1.5rem;
   margin-bottom: 1rem;
 }
 
 repo-activity li + li {
-  margin-top: 0.75rem; /* + (next sibling): space between commits */
+  margin-top: 0.75rem;
 }
 
 repo-activity .commit-message {
@@ -808,9 +658,6 @@ repo-activity .commit-message {
   font-weight: bold;
 }
 
-/* The date and "View commit" on one line under the message. gap puts
-   space between them, so no separator character is needed. flex-wrap
-   lets them stack if a very narrow screen can't fit both. */
 repo-activity .commit-details {
   display: flex;
   flex-wrap: wrap;
@@ -823,16 +670,11 @@ repo-activity time {
   color: var(--repo-activity-muted, #57606a);
 }
 
-/* Status line ("Loading recent commits…" and so on). It's the last
-   child, so no bottom margin inside the box. */
 repo-activity [role="status"] {
   margin: 0.5rem 0 0;
   font-size: 0.875rem;
 }
 
-/* "Refresh" / "Try again" is INSIDE <repo-activity>, so it reads the
-   component's properties. It's the box's main action, so it's filled
-   with the accent color, like the fact panel's button. */
 repo-activity button {
   color: var(--repo-activity-background, #ffffff);
   background-color: var(--repo-activity-accent, #23408e);
@@ -842,33 +684,7 @@ repo-activity button {
   cursor: pointer;
 }
 
-/* "Show more commits" is OUTSIDE <repo-activity> (right before it in
-   project.njk), so the --repo-activity-* properties don't reach it. It
-   uses the site's variables directly, and looks like the fact panel's
-   "Compact view" toggle: outlined until pressed. No display value, so
-   its hidden attribute keeps working. */
-#activity-toggle {
-  color: var(--color-text);
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-text);
-  border-radius: 0;
-  padding: 0.5rem 0.9rem;
-  cursor: pointer;
-}
-
-/* Hover underlines the text but keeps the colors, so it doesn't look
-   like the pressed state below. */
-#activity-toggle:hover,
-repo-activity button:hover {
-  text-decoration: underline;
-}
-
-/* While commits load, repo-activity.js sets aria-disabled="true" on the
-   button. Same look as the fact panel's busy button: no fill, a dashed
-   border, dimmer text (65% text color mixed with 35% background, still
-   at least 4.5:1), and a busy pointer. It comes after the hover rule
-   with the same specificity, so it wins and hovering doesn't
-   underline. */
+/* Same busy look as the fact panel's button. */
 repo-activity button[aria-disabled="true"] {
   color: color-mix(
     in srgb,
@@ -882,27 +698,8 @@ repo-activity button[aria-disabled="true"] {
   text-decoration: none;
 }
 
-/* aria-pressed="true" (showing more) fills the button in, so the state
-   shows by shape, not just color. */
-#activity-toggle[aria-pressed="true"] {
-  color: var(--color-surface);
-  background-color: var(--color-text);
-}
-
-/* Focus ring for both buttons and the links inside the box. The global
-   focus rule already does this; it's repeated here so the component's
-   styles are complete in one place. It uses the site's --color-focus
-   (not a component property), because the ring is drawn outside the
-   element, over the page as well as the box. */
-#activity-toggle:focus,
-repo-activity button:focus,
-repo-activity a:focus {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-/* About page (src/about.njk). Wider main so the story text column next to
-   the photo still gets ~70 characters per line. */
+/* About page. main is wider, so the story text next to the photo still gets
+   ~70 characters per line. */
 .about-page main {
   --photo: 12rem;
   --badge: 4rem;
@@ -910,7 +707,6 @@ repo-activity a:focus {
   max-width: calc(var(--photo) + var(--story-gap) + 70ch + 2 * var(--space));
 }
 
-/* Even spacing: sections 2.5rem apart, each heading 1rem from its content */
 .about-page main > section + section {
   margin-top: 2.5rem;
 }
@@ -923,8 +719,7 @@ repo-activity a:focus {
   margin-bottom: 0;
 }
 
-/* My story: photo above text on narrow screens, photo left / text right
-   on wide screens */
+/* My story: photo above the text on narrow screens, beside it on wide ones. */
 .about-page section[aria-labelledby="story-heading"] {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -951,7 +746,6 @@ repo-activity a:focus {
   margin-bottom: calc(var(--badge) / 4); /* room for the badge overhang */
 }
 
-/* The photo gets the same thin border and hard shadow as the cards. */
 .about-page section[aria-labelledby="story-heading"] img {
   display: block;
   width: 100%;
@@ -959,8 +753,8 @@ repo-activity a:focus {
   box-shadow: 6px 6px 0 var(--color-shadow);
 }
 
-/* JV badge sits over the photo's bottom-right corner, hanging a quarter
-   of its size past the edges */
+/* The JV badge overlaps the photo's bottom-right corner by a quarter of its
+   size. */
 .about-page section[aria-labelledby="story-heading"] svg {
   width: var(--badge);
   height: var(--badge);
@@ -970,8 +764,8 @@ repo-activity a:focus {
   );
 }
 
-/* CSS can set SVG colors too: fill is the inside color, stroke the
-   outline. These override the fill and stroke attributes in the HTML. */
+/* Override the SVG's black fill and stroke attributes so the badge follows
+   the theme. */
 .about-page section[aria-labelledby="story-heading"] svg circle {
   fill: var(--color-surface);
   stroke: var(--color-accent);
@@ -990,8 +784,8 @@ repo-activity a:focus {
 @media (min-width: 48rem) {
   .about-page section[aria-labelledby="story-heading"] {
     grid-template-columns: var(--photo) minmax(0, 70ch);
-    /* heading, three paragraphs, then a flexible row that absorbs the
-       photo's extra height so the paragraphs stay evenly spaced */
+    /* The last row absorbs the photo's extra height, so the paragraphs stay
+       evenly spaced. */
     grid-template-rows: auto auto auto auto 1fr;
     column-gap: var(--story-gap);
   }
@@ -1006,7 +800,6 @@ repo-activity a:focus {
   }
 }
 
-/* Involvement boxes: side by side when there's room, stacked otherwise */
 .about-page section[aria-labelledby="involvement-heading"] {
   display: flex;
   flex-wrap: wrap;
@@ -1023,25 +816,65 @@ repo-activity a:focus {
   margin: 0;
 }
 
-.about-page article h3 {
-  margin-bottom: 0.5rem;
-}
-
-.about-page article > :last-child {
-  margin-bottom: 0;
-}
-
 .about-page section[aria-labelledby="outside-heading"] p {
   max-width: 70ch;
 }
 
-/* Contact page (src/contact.njk). Everything is scoped to
-   .contact-page so no other page changes. */
+/* Forms: the Contact form and the Project explorer share one look. */
+.contact-page .field,
+.explore-page .field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.contact-page .field label,
+.explore-page .field label {
+  font-weight: bold;
+}
+
+/* The border stays 1px in every state, so validation styles can't shift the
+   layout. */
+.contact-page .field input,
+.contact-page .field textarea,
+.contact-page .contact-form button,
+.explore-page .field input,
+.explore-page .explore-form button {
+  font: inherit;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-text);
+  border-radius: 0;
+  padding: 0.5rem 0.75rem;
+}
+
+.contact-page .field input,
+.contact-page .field textarea,
+.explore-page .field input {
+  width: 100%;
+}
+
+/* Each submit button is its page's main action, so it's filled. This comes
+   after the shared rule above (same specificity), so these colors win. */
+.contact-page .contact-form button,
+.explore-page .explore-form button {
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.contact-page .contact-form button:hover,
+.explore-page .explore-form button:hover {
+  text-decoration: underline;
+}
+
+/* Contact page. */
 .contact-page address {
   font-style: normal;
 }
 
-/* "Find me online" links as one row, no bullets */
 .contact-page section[aria-labelledby="links-heading"] ul {
   display: flex;
   flex-wrap: wrap;
@@ -1054,58 +887,14 @@ repo-activity a:focus {
   overflow-wrap: anywhere;
 }
 
-/* Form: a ~30rem column, left-aligned like the rest of the page */
 .contact-page .contact-form {
   width: 100%;
   max-width: 30rem;
   margin-top: 1rem;
 }
 
-.contact-page .field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin-bottom: 1rem;
-}
-
-.contact-page .field label {
-  font-weight: bold;
-}
-
-/* Border stays 1px in every state so later validation styles
-   cannot cause layout shift. Square corners to match the cards. */
-.contact-page .field input,
-.contact-page .field textarea,
-.contact-page .contact-form button {
-  font: inherit;
-  color: var(--color-text);
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-text);
-  border-radius: 0;
-  padding: 0.5rem 0.75rem;
-}
-
-.contact-page .field input,
-.contact-page .field textarea {
-  width: 100%;
-}
-
 .contact-page .field textarea {
   resize: vertical;
-}
-
-/* "Send message" is the page's main action, so it's a filled button.
-   Later than the shared rule above with the same specificity, so these
-   colors win. */
-.contact-page .contact-form button {
-  color: var(--color-on-accent);
-  background-color: var(--color-accent);
-  border-color: var(--color-accent);
-  cursor: pointer;
-}
-
-.contact-page .contact-form button:hover {
-  text-decoration: underline;
 }
 
 .contact-page main a:focus,
@@ -1122,11 +911,9 @@ repo-activity a:focus {
   font-size: 0.9em;
 }
 
-/* Validation states. :user-invalid / :user-valid only match after the
-   user interacts, so empty fields are not flagged on page load. Only
-   colors and an inset shadow change, never border width, padding or
-   margins, so nothing shifts. The inset bar marks errors without
-   relying on color alone. */
+/* :user-invalid and :user-valid only match after the visitor interacts, so
+   empty fields aren't flagged on page load. The inset bar marks errors
+   without relying on color, and nothing changes size. */
 .contact-page .field input:user-invalid,
 .contact-page .field textarea:user-invalid {
   border-color: var(--color-error);
@@ -1139,16 +926,13 @@ repo-activity a:focus {
   border-color: var(--color-valid);
 }
 
-/* Part 3 message areas (src/contact.njk). Both start with the hidden
-   attribute and form.js removes it, so they never show without JS.
-   No display is set on #error-area or #comments-info, so the hidden
-   attribute keeps working. No transitions or animations, so nothing
-   flashes. */
+/* form.js reveals these. No display value is set, so the hidden attribute
+   keeps working. */
 .contact-page #comments-info {
   margin: 0 0 1rem;
   padding-left: 0.5rem;
-  /* Transparent bar in the normal state so the warning state only
-     changes colors and the text never moves. */
+  /* A transparent bar, so the warning state only changes colors and the
+     text never moves. */
   border-left: 4px solid transparent;
   font-size: 0.9em;
 }
@@ -1162,8 +946,7 @@ repo-activity a:focus {
   margin-top: 1rem;
 }
 
-/* Error paragraphs: a red left bar and bold text, so errors are not
-   shown by color alone. Each message also names its field. */
+/* A bar and bold text, so errors aren't shown by color alone. */
 .contact-page #error-area p {
   margin: 0 0 0.5rem;
   padding-left: 0.5rem;
@@ -1172,7 +955,57 @@ repo-activity a:focus {
   font-weight: bold;
 }
 
-/* Empty error paragraphs take up no space */
 .contact-page #error-area p:empty {
   display: none;
+}
+
+/* Project explorer. The results reuse the Projects page's cards (the page
+   also has the "block-cards" class). No display value on the form, because
+   explore.js shows and hides it with the hidden attribute. */
+.explore-page .explore-form {
+  max-width: 30rem;
+}
+
+/* Same busy look as the other buttons on the site. */
+.explore-page .explore-form button:disabled {
+  color: color-mix(in srgb, var(--color-text) 65%, var(--color-surface));
+  background-color: var(--color-surface);
+  border-color: var(--color-text);
+  border-style: dashed;
+  cursor: progress;
+  text-decoration: none;
+}
+
+/* Takes no space when empty, but stays in the page (no display: none) so
+   screen readers keep listening to it. */
+.explore-page #explore-status {
+  margin-block: var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.explore-page #explore-status:empty {
+  margin: 0;
+}
+
+.explore-page #explore-status.is-error {
+  padding-left: var(--space-2);
+  border-left: 4px solid var(--color-error);
+  color: var(--color-error);
+  font-weight: bold;
+}
+
+/* Long topics wrap instead of making the page scroll sideways at 320px. */
+.explore-page #results-heading {
+  overflow-wrap: anywhere;
+}
+
+.explore-page .explore-results {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.explore-page #no-results {
+  margin-top: var(--space-3);
+  overflow-wrap: anywhere;
 }

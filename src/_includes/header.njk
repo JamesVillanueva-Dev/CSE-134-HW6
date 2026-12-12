@@ -1,29 +1,11 @@
-{#- header.njk: the site header on every page, included by base.njk.
-
-    The nav links come from src/_data/nav.json. Eleventy loads each file
-    in _data/ as global data named after the file, so the list is
-    available here as "nav". To add, remove or reorder a link, edit only
-    nav.json.
-
-    aria-current="page" tells screen readers which link is "here", and
-    styles.css highlights it (nav a[aria-current]). A link gets it when
-      - its URL matches this page exactly, or
-      - this page is inside the link's section: Projects stays marked
-        on /projects/ and on every project detail page, because
-        /projects/watchtower/ starts with /projects/.
-    Home ("/") is left out of the second check, because every URL
-    starts with "/".
-
-    page.url is the URL of the page being built ("/", "/about/"...).
-    It never includes the path prefix, so these checks work for local
-    and GitHub Pages builds alike.
-
-    The first line has no indent of its own: it lines up with the
-    include tag in base.njk. -#}
+{#- Nav links come from src/_data/nav.json. A link gets aria-current on its own
+    page and on pages inside its section (Projects stays marked on
+    /projects/waypoint/). Home is left out of that check, because every URL
+    starts with "/". The first line has no indent because the include tag in
+    base.njk supplies it. -#}
 <header>
     <p><a href="/">James Villanueva</a></p>
-    {#- Hidden in the HTML. theme.js reveals it once JavaScript is
-        running, so it never shows when it couldn't work. #}
+    {#- Hidden until theme.js runs, so it never shows when it can't work. #}
     <button type="button" id="theme-toggle" aria-pressed="false" hidden>Dark theme</button>
     <nav aria-label="Main">
       <ul>

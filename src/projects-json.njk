@@ -1,0 +1,20 @@
+---
+# Project data for the Project explorer (src/explore.js), built from the same
+# entries as the Projects page. It isn't a page, so it's left out of collections.
+permalink: /projects.json
+eleventyExcludeFromCollections: true
+---
+{#- "dump" is JSON.stringify, so every value is valid JSON. "url" adds the path
+    prefix here because HtmlBasePlugin only rewrites URLs in HTML files. -#}
+[
+{%- for project in collections.projects | sort(attribute="data.order") %}
+  {
+    "title": {{ project.data.title | dump | safe }},
+    "summary": {{ project.data.summary | dump | safe }},
+    "status": {{ (project.data.status or none) | dump | safe }},
+    "stack": {{ (project.data.stack or []) | dump | safe }},
+    "technologies": {{ project.data.stack | techNames | dump | safe }},
+    "url": {{ project.url | url | dump | safe }}
+  }{% if not loop.last %},{% endif %}
+{%- endfor %}
+]

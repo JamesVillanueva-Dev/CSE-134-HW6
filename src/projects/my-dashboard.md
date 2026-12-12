@@ -1,6 +1,4 @@
 ---
-# One entry in the projects collection; see watchtower.md for how the
-# fields are used. Detail page: /projects/my-dashboard/.
 title: "My Dashboard"
 summary: "A personal dashboard for running your day, built with React, TypeScript and Vite."
 order: 3
